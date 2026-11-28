@@ -1,3 +1,4 @@
+archivos.txt
 icon.png
 index.html
 manual/cheque.jpg

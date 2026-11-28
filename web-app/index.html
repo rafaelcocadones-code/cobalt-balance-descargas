@@ -770,6 +770,7 @@ let LIC = null, LIC_INFO = null;
 /* Paquetes, prueba y licencias.
    La clave (CB1) lleva: n nombre, i referencia, p paquete, t tipo (anual | mensual | permanente),
    e vence (anual y mensual), up updates hasta (permanente), u usuarios y x empleados (opcionales, cambian el límite del paquete). */
+const APP_VERSION = '1.6.0';
 const APP_RELEASE = '2026-11-28';   // fecha de salida de esta versión
 const TRIAL_DAYS = 30, GRACE_DAYS = 7;
 const PLANS = {
@@ -778,7 +779,7 @@ const PLANS = {
   pro:     { label:'Pro',     users:5,  emps:0,  multi:true,  ai:true  },
   empresa: { label:'Empresa', users:25, emps:0,  multi:true,  ai:true  },
 };
-const CONTACT = { ventas:'ventas@cobaltbalance.com', soporte:'soporte@cobaltbalance.com' };
+const CONTACT = { ventas:'ventas@cobaltbalance.com', soporte:'soporte@cobaltbalance.com', comprar:'https://cobaltbalance.com/comprar/' };
 const mailLink = (to, subj, label) => `<a href="mailto:${to}?subject=${encodeURIComponent(subj)}" target="_blank" rel="noopener">${label || to}</a>`;
 const LIC_TYPES = { anual:'Anual', mensual:'Mensual', permanente:'Permanente' };
 const brandName = () => (LIC ? LIC.name + ' Balance' : 'Cobalt Balance');
@@ -806,6 +807,21 @@ async function loadLicense(){
   const co = company();
   if (co && !co.trialStart && !Practice.on) { try { put('settings', Object.assign({}, co, { trialStart:trialStart() })); } catch(e) {} }
   if (LIC) syncLicenseToCloud();
+  renewMonthly();
+}
+/* Licencia mensual (suscripción de PayPal): cuando falta poco para vencer, pide la nueva al servidor */
+let RENEW_TRIED = '';
+async function renewMonthly(){
+  const l = LIC_INFO, key = company()?.licenseKey;
+  if (!l || l.type !== 'mensual' || !l.exp || !key || RENEW_TRIED === key) return;
+  if (daysBetween(today(), l.exp) > 5) return;
+  RENEW_TRIED = key;
+  try {
+    const r = await fetch(COMPRAR_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'renovar', key }) });
+    const j = await r.json();
+    if (j.key && await verifyLicense(j.key)) { put('settings', Object.assign({}, company(), { licenseKey:j.key })); await loadLicense(); render(); toast('Tu licencia mensual se renovó hasta el ' + fdate(j.vence)); }
+    else if (j.activa === false) toast('Tu suscripción de PayPal no está activa. Renueva en ' + CONTACT.comprar);
+  } catch(e) { RENEW_TRIED = ''; }
 }
 /* Prueba gratis: cuenta desde el primer uso en este equipo o en esta empresa, lo que haya sido antes */
 function trialStart(){
@@ -825,16 +841,16 @@ function access(){
 function lockMsg(){
   const l = LIC_INFO;
   if (l && l.outdated) return `Tu licencia permanente incluye las versiones hasta el ${fdate(l.upd)}. Renueva el plan de updates escribiendo a ${CONTACT.ventas} para usar esta versión. Puedes ver y exportar todo.`;
-  if (l && l.expired) return `Tu licencia venció el ${fdate(l.exp)}. Renuévala escribiendo a ${CONTACT.ventas} para seguir añadiendo datos. Puedes ver y exportar todo.`;
-  return `Terminó tu prueba gratis de ${TRIAL_DAYS} días. Activa una licencia en Ajustes → Licencia y marca para seguir añadiendo datos. Para comprarla, escribe a ${CONTACT.ventas}. Puedes ver y exportar todo.`;
+  if (l && l.expired) return `Tu licencia venció el ${fdate(l.exp)}. Renuévala en cobaltbalance.com/comprar para seguir añadiendo datos. Puedes ver y exportar todo.`;
+  return `Terminó tu prueba gratis de ${TRIAL_DAYS} días. Activa una licencia en Ajustes → Licencia y marca para seguir añadiendo datos. Cómprala en cobaltbalance.com/comprar. Puedes ver y exportar todo.`;
 }
 function licenseLocked(kind){ if (kind === 'settings' || Practice.on) return false; return access().mode === 'locked'; }
-const upgradeMsg = what => `${what} viene en los paquetes Pro y Empresa. Escribe a ${CONTACT.ventas} para subir de paquete.`;
+const upgradeMsg = what => `${what} viene en los paquetes Pro y Empresa. Cámbiate de paquete en cobaltbalance.com/comprar.`;
 function accessBar(){
   const a = access();
-  if (a.mode === 'trial') return `<div class="pbar">${icon('learn', 18)}<span><b>Prueba gratis:</b> te ${a.left === 1 ? 'queda 1 día' : 'quedan ' + a.left + ' días'} con todas las funciones del paquete Pro.</span><span class="spacer"></span><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
+  if (a.mode === 'trial') return `<div class="pbar">${icon('learn', 18)}<span><b>Prueba gratis:</b> te ${a.left === 1 ? 'queda 1 día' : 'quedan ' + a.left + ' días'} con todas las funciones del paquete Pro.</span><span class="spacer"></span><a class="btn sm pri" href="${CONTACT.comprar}" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
   if (a.mode === 'grace') return `<div class="pbar">${icon('learn', 18)}<span><b>Tu licencia venció el ${fdate(LIC.exp)}.</b> Tienes hasta el ${fdate(addDays(LIC.exp, GRACE_DAYS))} para renovarla antes de que el programa quede en modo solo ver.</span><span class="spacer"></span><button class="btn sm" onclick="go('#/ajustes/marca')">Renovar</button></div>`;
-  if (a.mode === 'locked') return `<div class="pbar">${icon('learn', 18)}<span><b>Modo solo ver.</b> ${esc(lockMsg())}</span><span class="spacer"></span><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
+  if (a.mode === 'locked') return `<div class="pbar">${icon('learn', 18)}<span><b>Modo solo ver.</b> ${esc(lockMsg())}</span><span class="spacer"></span><a class="btn sm pri" href="${CONTACT.comprar}" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
   return '';
 }
 /* La nube guarda el paquete para limitar los usuarios también en el servidor */
@@ -857,7 +873,7 @@ async function activateLicense(key){
   if (l.expired) return toast('Esa licencia venció el ' + fdate(l.exp));
   if (l.outdated) return toast('Esa licencia permanente incluye versiones hasta el ' + fdate(l.upd) + '. Renueva el plan de updates para esta versión.');
   put('settings', Object.assign({}, company(), { licenseKey:String(key).replace(/\s+/g, '') }));
-  await loadLicense(); toast('Licencia activada: ' + brandName() + ' · paquete ' + LIC.planLabel); render();
+  await loadLicense(); toast('Licencia activada: ' + brandName() + ' · paquete ' + LIC.planLabel); render(); Reg.set('cb_reg_seen', ''); Reg.flush();
 }
 function removeLicense(){ ask('¿Quitar la licencia? El programa volverá a llamarse Cobalt Balance.', async () => { put('settings', Object.assign({}, company(), { licenseKey:'' })); await loadLicense(); render(); }); }
 function setLogo(file){
@@ -881,7 +897,9 @@ function marcaView(tabs){
          <button class="btn pri" style="margin-top:10px" onclick="activateLicense(document.getElementById('licKey').value)">Activar licencia</button>`}
     </div>
     <div class="card"><h3>Comprar y ayuda</h3>
-      <p><b>Comprar, renovar o subir de paquete</b><br>${mailLink(CONTACT.ventas, 'Licencia de Cobalt Balance')}</p>
+      <p><b>Comprar, renovar o subir de paquete</b><br>En línea con PayPal o tarjeta; recibes la licencia al momento.</p>
+      <p><a class="btn pri" href="${CONTACT.comprar}" target="_blank" rel="noopener">Comprar licencia</a></p>
+      <p><b>Ventas</b><br>${mailLink(CONTACT.ventas, 'Licencia de Cobalt Balance')} · <span style="white-space:nowrap">(787) 705-2885</span></p>
       <p><b>Ayuda con el programa</b><br>${mailLink(CONTACT.soporte, 'Ayuda con Cobalt Balance')}</p>
       <p class="muted" style="margin-bottom:0">Si escribes a soporte, di qué estabas haciendo y manda una foto de la pantalla.</p>
     </div>
@@ -2855,6 +2873,57 @@ function loadDemo(){
 }
 
 /* =========================================================
+   Registro de pruebas: al empezar, la persona deja su nombre, negocio y contacto.
+   Cobalt Studio ve cada prueba (quién, desde cuándo, si ya compró) en su panel.
+   Si no hay internet, se guarda aquí y se envía después. También avisa una vez al día que el programa se usó.
+   ========================================================= */
+const REG_URL = 'https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/registro';
+const COMPRAR_URL = 'https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/comprar';
+const Reg = {
+  get(k){ try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} },
+  id(){ let v = this.get('cb_install'); if (!/^[0-9a-f-]{36}$/.test(v)) { v = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16))); this.set('cb_install', v); } return v; },
+  platform(){ const u = navigator.userAgent; const os = /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : /Linux/.test(u) ? 'linux' : 'otro'; return (/Electron/.test(u) ? '' : 'web-') + os; },
+  status(){ const a = access(); return { estado:a.mode, plan:LIC ? LIC.plan : '', licencia_tipo:LIC ? LIC.type : '', licencia_vence:LIC ? (LIC.exp || '') : '', licencia_ref:LIC ? (LIC.id || '') : '', empresa:company()?.name || '' }; },
+  async send(body){
+    const r = await fetch(REG_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(Object.assign({ install_id:this.id(), plataforma:this.platform(), version:APP_VERSION, prueba_desde:trialStart() }, this.status(), body)) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  },
+  async flush(){
+    const pend = this.get('cb_reg_pending');
+    if (pend) { try { await this.send(Object.assign({ accion:'registrar' }, JSON.parse(pend))); this.set('cb_reg_pending', ''); this.set('cb_reg_sent', '1'); } catch(e) { return; } }
+    if (this.get('cb_reg_seen') !== today()) { try { await this.send({ accion:'visto' }); this.set('cb_reg_seen', today()); } catch(e) {} }
+  },
+  needed(){ return !this.get('cb_reg_done') && !LIC && !Practice.on; },
+  start(){ if (this.needed()) this.form(); else this.flush(); },
+  form(){
+    const el = document.createElement('div'); el.className = 'modal-bg'; el.style.zIndex = 70; el.id = 'regModal';
+    el.innerHTML = `<form class="modal" style="width:min(520px,100%)" id="regForm"><header>${COBALT_ICON.replace('<svg ', '<svg width="26" height="26" style="margin-right:10px" ')}Empieza tu prueba gratis de ${TRIAL_DAYS} días</header>
+      <div class="body"><p style="margin-top:0">Déjanos tus datos para activar la prueba con todas las funciones. Te escribimos solo para ayudarte a empezar y avisarte antes de que se acabe.</p>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+          ${field('nombre', 'Tu nombre *', '', 'text', 'required maxlength="80" autocomplete="name"')}
+          ${field('negocio', 'Nombre del negocio *', company()?.name && company().name !== 'Mi Empresa LLC' ? company().name : '', 'text', 'required maxlength="100" autocomplete="organization"')}
+          ${field('email', 'Email *', '', 'email', 'required maxlength="120" autocomplete="email"')}
+          ${field('telefono', 'Teléfono', '', 'tel', 'maxlength="30" autocomplete="tel"')}
+          ${field('pueblo', 'Pueblo', '', 'text', 'maxlength="60"')}
+          ${selectField('origen', '¿Cómo nos conociste?', [['',''],['facebook','Facebook o Instagram'],['vendedor','Un vendedor de Cobalt'],['contador','Mi contador'],['amigo','Un amigo o conocido'],['google','Google'],['otro','Otro']], '')}
+        </div>
+        <p class="muted" style="font-size:12.5px;margin-bottom:0">Tus números y tu contabilidad no se envían: se quedan en tu computadora. Solo se envían estos datos de contacto.</p>
+        <div id="regErr" class="muted" style="color:var(--bad,#dc2626);min-height:18px;font-size:13px"></div></div>
+      <footer><span class="spacer"></span><button class="btn pri">Empezar mi prueba</button></footer></form>`;
+    document.body.appendChild(el);
+    const f = el.querySelector('#regForm'); f.querySelector('input').focus();
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(f).entries()); Object.keys(d).forEach(k => d[k] = String(d[k]).trim());
+      if (!d.nombre || !d.negocio || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { el.querySelector('#regErr').textContent = 'Escribe tu nombre, el del negocio y un email válido.'; return; }
+      this.set('cb_reg_pending', JSON.stringify(d)); this.set('cb_reg_done', '1');
+      el.remove(); toast('¡Bienvenido! Tu prueba de ' + TRIAL_DAYS + ' días está activa.');
+      this.flush();
+    };
+  },
+};
+/* =========================================================
    Inicio de la app
    ========================================================= */
 (async function boot(){
@@ -2866,6 +2935,7 @@ function loadDemo(){
   await loadLicense();
   render();
   Sync.run();
+  Reg.start();
 })();
 </script>
 </body>

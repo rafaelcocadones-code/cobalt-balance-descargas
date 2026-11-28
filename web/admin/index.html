@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel — Cobalt Balance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Crect width=%27256%27 height=%27256%27 rx=%2754%27 fill=%27%230139C6%27/%3E%3Cpath fill=%27%23fff%27 d=%27M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6fd;--card:#fff;--line:#dfe5f3;--ink:#0b1430;--mute:#5b6683;--co:#0139C6;--deep:#061646;--lime:#C8F169;--ok:#15803d;--warn:#b45309;--bad:#dc2626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,.brand,.kpi b{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em}
+nav{background:var(--deep);color:#fff;padding:12px max(4vw,16px);display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.brand svg{width:30px;height:30px}.brand span{color:#8fb0ff}
+nav .who{margin-left:auto;font-size:14px;color:#c8d4f5}
+nav button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 12px;font:600 14px Inter;cursor:pointer}
+main{padding:24px max(4vw,16px);max-width:1400px;margin:0 auto}
+.btn{min-height:42px;padding:0 16px;border-radius:10px;border:0;font:600 15px Inter;cursor:pointer;background:var(--co);color:#fff}
+.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+input,select{font:15px Inter;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:42px}
+:focus-visible{outline:3px solid #8fb0ff;outline-offset:1px}
+.login{max-width:420px;margin:10vh auto;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:28px}
+.login h1{margin:0 0 6px;font-size:26px}.login p{color:var(--mute);margin:0 0 18px}
+.login label{display:grid;gap:6px;font-weight:600;margin-bottom:12px}.login .btn{width:100%}
+.err{color:var(--bad);min-height:20px;font-size:14px;margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi small{color:var(--mute);font-weight:500}.kpi b{display:block;font-size:30px;line-height:1.1;margin-top:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:600 14px Inter;cursor:pointer;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar input{flex:1;min-width:200px}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{background:#f7f9fe;font-weight:600;color:var(--mute);font-size:13px;position:sticky;top:0}
+td.wrap{white-space:normal;min-width:180px}
+td b{font-weight:600}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600}
+.p-ok{background:#dcfce7;color:var(--ok)}.p-warn{background:#fef3c7;color:var(--warn)}.p-bad{background:#fee2e2;color:var(--bad)}.p-co{background:#dbe5ff;color:var(--co)}.p-mute{background:#eef1f7;color:var(--mute)}
+.muted{color:var(--mute);font-size:13px}
+a{color:var(--co)}
+.acts a{display:inline-block;margin-right:8px;font-weight:600;text-decoration:none}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<nav><div class="brand"><svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="54" fill="#0139C6"/><path fill="#fff" d="M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z"/><path fill="#fff" d="M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z"/></svg>Cobalt <span>Balance</span> · Panel</div><span class="who" id="who"></span><button id="out" hidden>Salir</button></nav>
+<main id="app"></main>
+<script>
+{
+const API = 'https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/admin';
+const TRIAL = 30;
+const app = document.getElementById('app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const ss = { get:k => { try { return sessionStorage.getItem(k) || ''; } catch(e) { return ''; } }, set:(k,v) => { try { sessionStorage.setItem(k, v); } catch(e) {} }, del:k => { try { sessionStorage.removeItem(k); } catch(e) {} } };
+const day = 864e5, today = new Date(); today.setHours(0,0,0,0);
+const dleft = d => d ? Math.round((new Date(d + 'T00:00:00') - today) / day) : null;
+const fdate = d => d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('es-PR', { day:'numeric', month:'short', year:'numeric' }) : '';
+const ago = d => { if (!d) return ''; const m = Math.round((Date.now() - new Date(d)) / 6e4); return m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m/60)} h` : `hace ${Math.round(m/1440)} d`; };
+const digits = t => String(t || '').replace(/\D/g, '');
+const PLAT = { windows:'Windows', mac:'Mac', linux:'Linux', 'web-windows':'Web (Windows)', 'web-mac':'Web (Mac)', 'web-linux':'Web', 'web-otro':'Web (celular)', otro:'Otro' };
+const ORIG = { facebook:'Facebook/IG', vendedor:'Vendedor', contador:'Contador', amigo:'Amigo', google:'Google', otro:'Otro' };
+let DATA = null, view = 'pruebas', filt = 'todas', q = '';
+
+async function call(body, retry = true){
+  const tok = ss.get('cbt');
+  const r = await fetch(API, { method:'POST', headers:Object.assign({ 'Content-Type':'application/json' }, tok ? { Authorization:'Bearer ' + tok } : {}), body:JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && retry && ss.get('cbr') && body.accion !== 'entrar') {
+    const n = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'renovar', refresh:ss.get('cbr') }) }).then(x => x.json()).catch(() => ({}));
+    if (n.token) { ss.set('cbt', n.token); ss.set('cbr', n.refresh); return call(body, false); }
+  }
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Error ' + r.status), { status:r.status });
+  return j;
+}
+
+function loginView(msg){
+  document.getElementById('out').hidden = true; document.getElementById('who').textContent = '';
+  app.innerHTML = `<form class="login" id="lf"><h1>Panel de Cobalt Balance</h1><p>Solo para Cobalt Studio. Entra con tu cuenta de la nube de Cobalt Balance.</p>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Entrar</button><p class="err" id="le">${esc(msg || '')}</p></form>`;
+  const f = document.getElementById('lf'); f.email.focus();
+  f.onsubmit = async e => {
+    e.preventDefault(); document.getElementById('le').textContent = 'Entrando…';
+    try { const j = await call({ accion:'entrar', email:f.email.value, password:f.password.value }); ss.set('cbt', j.token); ss.set('cbr', j.refresh); ss.set('cbe', j.email); load(); }
+    catch(err) { document.getElementById('le').textContent = err.message; }
+  };
+}
+
+function status(p){
+  if (p.estado === 'licensed' || p.estado === 'grace') return { k:'cliente', html:`<span class="pill p-ok">Cliente · ${esc(p.plan || '')}</span>${p.licencia_tipo ? `<div class="muted">${esc(p.licencia_tipo)}${p.licencia_vence ? ' · vence ' + fdate(p.licencia_vence) : ''}</div>` : ''}` };
+  const end = p.prueba_desde ? new Date(new Date(p.prueba_desde + 'T00:00:00').getTime() + TRIAL * day).toISOString().slice(0, 10) : null;
+  const left = dleft(end);
+  if (left === null) return { k:'prueba', html:'<span class="pill p-co">En prueba</span>' };
+  if (left < 0 || p.estado === 'locked') return { k:'vencida', html:`<span class="pill p-bad">Prueba vencida</span><div class="muted">${fdate(end)}</div>` };
+  if (left <= 7) return { k:'porvencer', html:`<span class="pill p-warn">Le quedan ${left} día${left === 1 ? '' : 's'}</span>` };
+  return { k:'prueba', html:`<span class="pill p-co">En prueba · ${left} días</span>` };
+}
+
+function pruebasTable(){
+  const rows = DATA.pruebas.map(p => Object.assign({ st:status(p) }, p)).filter(p => (filt === 'todas' || p.st.k === filt || (filt === 'sinreg' && !p.nombre)) && (!q || JSON.stringify([p.nombre, p.negocio, p.email, p.telefono, p.pueblo, p.empresa]).toLowerCase().includes(q)));
+  if (!rows.length) return '<div class="empty">No hay pruebas con este filtro.</div>';
+  return `<table><thead><tr><th>Negocio</th><th>Contacto</th><th>Estado</th><th>Pueblo · origen</th><th>Equipo</th><th>Uso</th><th>Empezó</th><th></th></tr></thead><tbody>${rows.map(p => {
+    const tel = digits(p.telefono), wa = tel ? (tel.length === 10 ? '1' + tel : tel) : '';
+    const msg = encodeURIComponent(`Hola ${p.nombre || ''}, soy Rafael de Cobalt Balance. ¿Cómo te va con la prueba?`);
+    return `<tr><td class="wrap"><b>${esc(p.negocio || p.empresa || 'Sin registro')}</b><div class="muted">${esc(p.nombre || '')}</div></td>
+      <td>${p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '<span class="muted">—</span>'}<div class="muted">${esc(p.telefono || '')}</div></td>
+      <td>${p.st.html}</td>
+      <td>${esc(p.pueblo || '—')}<div class="muted">${esc(ORIG[p.origen] || p.origen || '')}</div></td>
+      <td>${esc(PLAT[p.plataforma] || p.plataforma || '')}<div class="muted">v${esc(p.version || '?')}</div></td>
+      <td>${esc(p.dias_usado || 1)} día${p.dias_usado == 1 ? '' : 's'}<div class="muted">${ago(p.ultima_vez)}</div></td>
+      <td>${fdate(p.prueba_desde || p.created_at)}</td>
+      <td class="acts">${wa ? `<a href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${wa}">Llamar</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}?subject=${encodeURIComponent('Tu prueba de Cobalt Balance')}">Email</a>` : ''}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function orgsTable(){
+  const rows = DATA.orgs.filter(o => !q || JSON.stringify([o.name, o.miembros]).toLowerCase().includes(q));
+  if (!rows.length) return '<div class="empty">Ninguna empresa ha conectado la nube todavía.</div>';
+  return `<table><thead><tr><th>Empresa</th><th>Paquete</th><th>Licencia</th><th>Usuarios</th><th>Registros</th><th>Último cambio</th><th>Creada</th></tr></thead><tbody>${rows.map(o => {
+    const left = dleft(o.license_exp);
+    const lic = o.license_exp ? `${fdate(o.license_exp)} ${left < 0 ? '<span class="pill p-bad">Vencida</span>' : left <= 15 ? `<span class="pill p-warn">${left} días</span>` : ''}` : (o.license_id ? 'Permanente' : '<span class="muted">—</span>');
+    const mem = (o.miembros || []).map(m => `${esc(m.email)} <span class="muted">(${esc(m.rol)})</span>`).join('<br>');
+    return `<tr><td class="wrap"><b>${esc(o.name)}</b>${o.license_id ? `<div class="muted">${esc(o.license_id)}</div>` : ''}</td><td><span class="pill ${o.plan === 'trial' ? 'p-co' : 'p-ok'}">${esc(o.plan)}</span></td><td>${lic}</td>
+      <td class="wrap">${mem || '<span class="muted">—</span>'}${o.max_users ? `<div class="muted">Límite: ${esc(o.max_users)}</div>` : ''}</td><td>${esc(o.registros || 0)}</td><td>${o.ultimo_cambio ? ago(o.ultimo_cambio) : '—'}</td><td>${fdate(o.created_at)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+const COMPRAR = 'https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/comprar';
+function ventasTable(){
+  const rows = (DATA.ventas || []).filter(v => !q || JSON.stringify([v.negocio, v.email, v.telefono, v.licencia_ref, v.pagador]).toLowerCase().includes(q));
+  if (!rows.length) return '<div class="empty">Todavía no hay ventas en línea.</div>';
+  const ST = { pagada:['p-ok','Pagada'], activa:['p-ok','Suscripción activa'], cancelada:['p-bad','Cancelada'] };
+  return `<table><thead><tr><th>Fecha</th><th>Negocio</th><th>Paquete</th><th>Monto</th><th>Estado</th><th>Licencia</th><th>Contacto</th></tr></thead><tbody>${rows.map(v => {
+    const st = ST[v.estado] || ['p-mute', v.estado];
+    return `<tr><td>${fdate(v.pagado_at || v.created_at)}</td><td class="wrap"><b>${esc(v.negocio)}</b></td><td>${esc(v.paquete)} · ${esc(v.tipo)}</td>
+      <td>$${Number(v.monto).toLocaleString('en-US', { minimumFractionDigits:2 })}${v.tipo === 'mensual' ? '/mes' : ''}</td><td><span class="pill ${st[0]}">${esc(st[1])}</span></td>
+      <td>${esc(v.licencia_ref || '')}<div class="muted">${v.licencia_vence ? 'hasta ' + fdate(v.licencia_vence) : ''}</div></td>
+      <td><a href="mailto:${esc(v.email)}">${esc(v.email)}</a><div class="muted">${esc(v.telefono || '')}${v.pagador && v.pagador !== v.email ? ' · PayPal: ' + esc(v.pagador) : ''}</div></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+async function activarMensual(){
+  const b = document.getElementById('plans'); b.disabled = true; b.textContent = 'Activando…';
+  try {
+    const r = await fetch(COMPRAR, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + ss.get('cbt') }, body:JSON.stringify({ accion:'crear_planes' }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Error');
+    b.textContent = 'Pago mensual activo ✓';
+  } catch(e) { b.disabled = false; b.textContent = 'Activar pago mensual en PayPal'; alertBox(e.message); }
+}
+function alertBox(m){ const n = document.querySelector('.note'); if (n) n.textContent = 'No se pudo: ' + m; }
+function csv(){
+  const head = ['negocio','nombre','email','telefono','pueblo','origen','estado','plan','plataforma','version','prueba_desde','ultima_vez','dias_usado'];
+  const lines = [head.join(',')].concat(DATA.pruebas.map(p => head.map(h => `"${String(p[h] ?? '').replace(/"/g, '""')}"`).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type:'text/csv' })); a.download = `pruebas-cobalt-balance-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+}
+
+function draw(){
+  const st = DATA.pruebas.map(status), week = Date.now() - 7 * day;
+  const k = { total:DATA.pruebas.filter(p => p.nombre).length, activas:DATA.pruebas.filter(p => new Date(p.ultima_vez) > week).length,
+    porvencer:st.filter(s => s.k === 'porvencer').length, vencidas:st.filter(s => s.k === 'vencida').length, clientes:st.filter(s => s.k === 'cliente').length, nube:DATA.orgs.length };
+  const F = [['todas','Todas'],['prueba','En prueba'],['porvencer','Por vencer'],['vencida','Vencidas'],['cliente','Clientes'],['sinreg','Sin registro']];
+  app.innerHTML = `<div class="kpis">
+      <div class="kpi"><small>Pruebas registradas</small><b>${k.total}</b></div>
+      <div class="kpi"><small>Usaron el programa esta semana</small><b>${k.activas}</b></div>
+      <div class="kpi"><small>Por vencer (7 días)</small><b style="color:var(--warn)">${k.porvencer}</b></div>
+      <div class="kpi"><small>Pruebas vencidas sin comprar</small><b style="color:var(--bad)">${k.vencidas}</b></div>
+      <div class="kpi"><small>Con licencia</small><b style="color:var(--ok)">${k.clientes}</b></div>
+      <div class="kpi"><small>Empresas en la nube</small><b>${k.nube}</b></div>
+      <div class="kpi"><small>Ventas en línea (total)</small><b>$${(DATA.ventas || []).reduce((t, v) => t + Number(v.monto || 0), 0).toLocaleString('en-US', { maximumFractionDigits:0 })}</b></div></div>
+    <div class="tabs" id="vt"><button data-v="pruebas" aria-pressed="${view === 'pruebas'}">Pruebas y clientes</button><button data-v="ventas" aria-pressed="${view === 'ventas'}">Ventas</button><button data-v="orgs" aria-pressed="${view === 'orgs'}">Empresas en la nube</button></div>
+    <div class="bar"><input id="q" type="search" placeholder="Buscar por negocio, nombre, email, teléfono o pueblo" value="${esc(q)}">
+      ${view === 'pruebas' ? `<select id="f">${F.map(([v,t]) => `<option value="${v}" ${v === filt ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn line" id="csv">Descargar CSV</button>` : ''}
+      ${view === 'ventas' ? '<button class="btn line" id="plans">Activar pago mensual en PayPal</button>' : ''}<button class="btn line" id="re">Actualizar</button></div>
+    <div class="box">${view === 'pruebas' ? pruebasTable() : view === 'ventas' ? ventasTable() : orgsTable()}</div>
+    <p class="note">Actualizado ${new Date(DATA.ahora).toLocaleString('es-PR')} · "Sin registro" son programas que se usaron pero la persona no llenó sus datos (versiones antes de la 1.5.1 o personas con licencia).</p>`;
+  document.querySelectorAll('#vt button').forEach(b => b.onclick = () => { view = b.dataset.v; draw(); });
+  const qi = document.getElementById('q'); qi.oninput = () => { q = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; draw(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); };
+  const f = document.getElementById('f'); if (f) f.onchange = () => { filt = f.value; draw(); };
+  const c = document.getElementById('csv'); if (c) c.onclick = csv;
+  document.getElementById('re').onclick = load;
+  const pb = document.getElementById('plans'); if (pb) pb.onclick = activarMensual;
+}
+
+async function load(){
+  if (!ss.get('cbt')) return loginView();
+  document.getElementById('who').textContent = ss.get('cbe'); document.getElementById('out').hidden = false;
+  if (!DATA) app.innerHTML = '<div class="empty">Cargando…</div>';
+  try { DATA = await call({ accion:'datos' }); draw(); }
+  catch(e) { if (e.status === 401 || e.status === 403) { ss.del('cbt'); ss.del('cbr'); loginView('Entra de nuevo.'); } else app.innerHTML = `<div class="empty">No pude cargar los datos: ${esc(e.message)}</div>`; }
+}
+document.getElementById('out').onclick = () => { ['cbt','cbr','cbe'].forEach(ss.del); DATA = null; loginView(); };
+load();
+}
+</script>
+</body>
+</html>

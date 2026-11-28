@@ -220,8 +220,8 @@ footer a{text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#
     <div class="step"><h3>Activa tu licencia</h3><p>Escoge tu paquete, recibes tu clave y la pegas en Ajustes. Todo lo que hiciste en la prueba se queda.</p></div>
     <div class="step"><h3>Se mantiene al día solo</h3><p>Cuando sale una versión nueva, el programa la baja y te pregunta si reiniciar. Tus datos no se tocan.</p></div>
   </div>
-  <div class="cta"><a class="btn b-co" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Windows-x64.zip">Descargar para Windows</a><a class="btn b-line" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Mac-arm64.zip">Mac con chip M</a><a class="btn b-line" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Mac-x64.zip">Mac Intel</a></div>
-  <p class="note">Para comprar tu licencia o si tienes dudas: (787) 705-2885 o ventas@cobaltbalance.com</p>
+  <div class="cta"><a class="btn b-co" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Windows-x64.zip">Descargar para Windows</a><a class="btn b-line" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Mac-arm64.zip">Mac con chip M</a><a class="btn b-line" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Mac-x64.zip">Mac Intel</a><a class="btn b-lime" href="/comprar/">Comprar licencia</a></div>
+  <p class="note">Compra tu licencia en línea con PayPal o tarjeta y la recibes al momento. ¿Dudas? (787) 705-2885 o ventas@cobaltbalance.com</p>
 </div></section>
 
 <section class="band" id="preguntas" style="padding-top:0"><div class="wrap faq">
@@ -318,7 +318,7 @@ const faq = [
   ['¿Cuánto cuesta al mes?','$29.90, $59.90, $89.90 o $179.90 al mes según el paquete, sin contrato. Si pagas el año completo te ahorras 2 meses: $299, $599, $899 o $1,799 al año.'],
   ['¿Funciona en Mac?','Sí, en Mac con chip Apple o Intel, y en Windows 10 y 11.'],
   ['¿Mi contador puede entrar?','Sí. En todos los paquetes invitas a tu contador sin que cuente como usuario.'],
-  ['¿Cómo compro o pido ayuda?','Llámanos al (787) 705-2885. Para comprar, renovar o subir de paquete también puedes escribir a ventas@cobaltbalance.com. Para ayuda con el programa: soporte@cobaltbalance.com.']
+  ['¿Cómo compro o pido ayuda?','Compra tu licencia en cobaltbalance.com/comprar con PayPal o tarjeta, y la recibes al momento. Si prefieres, llámanos al (787) 705-2885 o escribe a ventas@cobaltbalance.com. Para ayuda con el programa: soporte@cobaltbalance.com.']
 ];
 
 const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -344,7 +344,7 @@ const renderPlans = m => {
     const price = m === 'anual' ? `<b>${money(p.a)}</b><span>/año</span>` : m === 'mensual' ? `<b>${money(p.m)}</b><span>/mes</span>` : `<b>${money(p.p)}</b><span>una vez</span>`;
     const extra = m === 'anual' ? `Equivale a ${money(+(p.a / 12).toFixed(2))}/mes · QuickBooks ${p.qbn}: ${money(qbYear)}/año` : m === 'mensual' ? `O ${money(p.a)} al año (2 meses gratis) · QuickBooks ${p.qbn}: ${money(p.qb)}/mes` : `Actualizaciones opcionales: ${money(p.u)}/año desde el segundo año`;
     const save = m === 'anual' ? `Ahorras ${money(qbYear - p.a)} al año` : m === 'mensual' ? `Ahorras ${money(+(p.qb - p.m).toFixed(2))} al mes` : `En 3 años: ${money(p.p + 2 * p.u)} vs ${money(qbYear * 3)}`;
-    return `<div class="plan${p.pop ? ' pop' : ''}">${p.pop ? '<span class="tag">El más escogido</span>' : ''}<h3>${p.n}</h3><div class="who">${p.who}</div><div class="price">${price}</div><div class="extra">${extra}</div><span class="save">${save}</span><ul>${p.li.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${p.pop ? 'b-co' : 'b-line'}" href="mailto:ventas@cobaltbalance.com?subject=${encodeURIComponent('Quiero Cobalt Balance ' + p.n)}">Quiero ${p.n}</a></div>`;
+    return `<div class="plan${p.pop ? ' pop' : ''}">${p.pop ? '<span class="tag">El más escogido</span>' : ''}<h3>${p.n}</h3><div class="who">${p.who}</div><div class="price">${price}</div><div class="extra">${extra}</div><span class="save">${save}</span><ul>${p.li.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${p.pop ? 'b-co' : 'b-line'}" href="/comprar/?p=${p.id || p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}&t=${m === 'perm' ? 'permanente' : m}">Comprar ${p.n}</a></div>`;
   }).join('');
 };
 const seg = document.getElementById('seg');
