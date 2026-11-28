@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobalt Balance — Contabilidad para Puerto Rico</title>
+<meta name="description" content="Facturas con IVU, nómina de Puerto Rico, cheques, banco y reportes. Con o sin internet. Desde $299 al año, o tuyo para siempre.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Crect width=%27256%27 height=%27256%27 rx=%2754%27 fill=%27%230139C6%27/%3E%3Cpath fill=%27%23fff%27 d=%27M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confiado y claro, como un banco moderno; sin exageraciones, todo verificable.
+   IDEA: el libro mayor que cuadra — el programa real, en vivo, es la prueba.
+   PICTURE: la pantalla real de Cobalt Balance en una ventana, con dos recibos flotando (IVU y pago ATH Móvil).
+   COLOUR and TYPE: cobalto #0139C6 dominante en bandas completas, tinta #0B1430, acento lima #C8F169 para el ahorro; Outfit 800 (como el logo) + Inter.
+   LAYOUT: nav, héroe en banda cobalto, franja de hechos, funciones con pestañas y capturas, precios con selector, comparación, preguntas, cierre. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#070c1f);--soft:light-dark(#f3f6fd,#0d1430);--line:light-dark(#dfe5f3,#1f2a52);
+  --ink:light-dark(#0b1430,#eef2ff);--mute:light-dark(#4b5675,#a6b0d0);
+  --co:#0139C6;--co2:#0a2a8a;--deep:#061646;--lime:#C8F169;--card:light-dark(#ffffff,#101a3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.price b{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5.2vw,60px);line-height:1.03;margin:0 0 18px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:0 0 8px;font-weight:700}
+p{margin:0 0 14px}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(56px,7vw,104px) max(5vw,18px)}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn:focus-visible,.tab:focus-visible,.seg button:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.b-lime{background:var(--lime);color:#0b1430}.b-lime:hover{filter:brightness(1.05)}
+.b-ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.b-co{background:var(--co);color:#fff}.b-co:hover{background:#0b46e6}
+.b-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(10px);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:22px;padding:12px max(5vw,18px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;text-decoration:none;color:#fff}
+.brand svg{width:34px;height:34px;flex:none}.brand span{color:#8fb0ff}
+.links{display:flex;gap:22px;margin-left:auto;font-weight:500;font-size:15px}
+.links a{text-decoration:none;opacity:.85}.links a:hover{opacity:1}
+@media(max-width:860px){.links{display:none}nav .btn{margin-left:auto}}
+/* hero */
+.hero{background:radial-gradient(1200px 520px at 85% 10%,#1d5cff 0,transparent 60%),linear-gradient(160deg,var(--co) 0,var(--co2) 55%,var(--deep) 100%);color:#fff;padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+.hero .lead{color:#d6e1ff}
+.pill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500;margin-bottom:20px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--lime);display:block}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 12px}
+.small{font-size:14px;color:#b8c7f5}
+.shot{position:relative;margin:0 -2vw -6px 0;padding-bottom:clamp(40px,5vw,72px)}
+.win{border-radius:14px 14px 10px 10px;background:#0d1b4d;padding:30px 0 0;box-shadow:0 40px 80px -20px rgba(0,8,40,.7),0 0 0 1px rgba(255,255,255,.12);position:relative;overflow:hidden}
+.win::before{content:"";position:absolute;top:11px;left:14px;width:9px;height:9px;border-radius:50%;background:#ff6b6b;box-shadow:15px 0 #ffcc4d,30px 0 #4cd97b}
+.win img{display:block;width:100%;height:auto}
+.float{position:absolute;background:#fff;color:#0b1430;border-radius:14px;padding:14px 16px;box-shadow:0 18px 40px -12px rgba(0,10,60,.45);font-size:14px;line-height:1.35}
+.float b{display:block;font:800 22px Outfit,sans-serif}
+.f1{left:-28px;bottom:22%}.f2{right:18px;bottom:8px}
+.f1 small,.f2 small{color:#4b5675}
+.ok{display:inline-block;background:#dcfce7;color:#166534;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;margin-left:6px}
+@media(prefers-reduced-motion:no-preference){.float{animation:up .9s .3s both cubic-bezier(.2,.8,.2,1)}.f2{animation-delay:.55s}@keyframes up{from{opacity:0;transform:translateY(16px)}}}
+@media(max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.shot{margin:0}.f1{left:8px}}
+@media(max-width:520px){.f1{display:none}.float{padding:10px 12px}.float b{font-size:18px}}
+/* facts */
+.facts{background:var(--deep);color:#fff;padding:22px max(5vw,18px)}
+.facts .wrap{display:flex;flex-wrap:wrap;gap:12px 34px;justify-content:space-between;font-weight:500;font-size:15px}
+.facts span{display:flex;gap:9px;align-items:center}.facts svg{color:var(--lime);flex:none}
+/* features */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:28px 0 22px}
+.tab{flex:none;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--co);border-color:var(--co);color:#fff}
+.feat{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px;align-items:center;background:var(--soft);border-radius:24px;padding:clamp(22px,3.5vw,44px)}
+.feat ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.feat li{display:flex;gap:10px;align-items:flex-start}.feat li::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:6px;background:var(--co) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.feat img{width:100%;height:auto;border-radius:12px;box-shadow:0 24px 50px -24px rgba(1,30,110,.45),0 0 0 1px var(--line);display:block}
+@media(max-width:900px){.feat{grid-template-columns:minmax(0,1fr)}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;margin-top:34px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:24px}
+.card p{color:var(--mute);margin:0}
+.ic{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--co) 12%,transparent);color:var(--co);display:grid;place-items:center;margin-bottom:14px}
+:root[data-theme=dark] .ic{color:#8fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ic{color:#8fb0ff}}
+/* why */
+.why{background:var(--co);color:#fff}
+.why .lead{color:#d6e1ff}
+.why .grid3 .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.why .card p{color:#d6e1ff}.why .ic{background:var(--lime);color:#0b1430}
+/* pricing */
+.seg{display:inline-flex;background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:4px;margin:22px 0 8px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff}
+.note{color:var(--mute);font-size:14px;min-height:22px}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:1060px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;position:relative}
+.plan.pop{border-color:var(--co);box-shadow:0 22px 50px -26px rgba(1,57,198,.6)}
+.tag{position:absolute;top:-12px;left:22px;background:var(--co);color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:3px 12px}
+.plan h3{margin-bottom:2px}.plan .who{color:var(--mute);font-size:14px;margin-bottom:16px;min-height:44px}
+.price b{font-size:44px;font-weight:800;line-height:1}.price span{color:var(--mute);font-size:15px;margin-left:4px}
+.extra{font-size:14px;color:var(--mute);min-height:42px;margin:6px 0 12px}
+.save{display:inline-block;align-self:flex-start;background:var(--lime);color:#0b1430;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;margin-bottom:16px;white-space:nowrap}
+.plan ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px;font-size:15px;flex:1}
+.plan li::before{content:"✓";color:var(--co);font-weight:700;margin-right:8px}
+:root[data-theme=dark] .plan li::before{color:#8fb0ff}
+.plan .btn{width:100%}
+.all{margin-top:22px;background:var(--soft);border-radius:16px;padding:18px 22px;font-size:15px;color:var(--mute)}
+.all b{color:var(--ink)}
+/* compare */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font:700 16px Outfit,sans-serif;background:var(--soft)}
+thead th:nth-child(2){background:var(--co);color:#fff;border-radius:12px 12px 0 0}
+td:nth-child(2){background:color-mix(in srgb,var(--co) 6%,transparent);font-weight:600}
+.y{color:#15803d;font-weight:700}.n{color:var(--mute)}.soon{color:#b45309;font-weight:600}
+:root[data-theme=dark] .y{color:#86efac}
+.src{font-size:13px;color:var(--mute);margin-top:12px}
+/* steps & faq */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:30px;counter-reset:s}
+.step{border-top:3px solid var(--co);padding-top:16px}
+.step::before{counter-increment:s;content:counter(s);font:800 40px Outfit,sans-serif;color:var(--co);display:block;line-height:1;margin-bottom:8px}
+:root[data-theme=dark] .step::before{color:#8fb0ff}
+.step p{color:var(--mute)}
+.faq{max-width:860px}
+details{border-bottom:1.5px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font:700 19px Outfit,sans-serif;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:16px;font-size:26px;color:var(--co)}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);padding-right:40px}
+/* end */
+.end{background:linear-gradient(160deg,var(--co),var(--deep));color:#fff;text-align:center}
+.end .lead{color:#d6e1ff;margin:0 auto}.end .cta{justify-content:center}
+footer{background:var(--deep);color:#b8c7f5;padding:44px max(5vw,18px) 30px;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:26px}
+footer b{color:#fff;display:block;margin-bottom:8px;font-family:Outfit,sans-serif;font-size:17px}
+footer a{text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#fff}
+.legal{max-width:1240px;margin:30px auto 0;border-top:1px solid rgba(255,255,255,.12);padding-top:18px;font-size:13px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:10px 8px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top" aria-label="Cobalt Balance, inicio"><svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="54" fill="#0139C6"/><path fill="#fff" d="M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z"/><path fill="#fff" d="M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z"/></svg>Cobalt <span>Balance</span></a>
+  <div class="links"><a href="#funciones">Funciones</a><a href="#precios">Precios</a><a href="#compara">Compara</a><a href="#preguntas">Preguntas</a><a href="/contacto/">Contacto</a></div>
+  <a class="btn b-lime" href="#descargar">Prueba gratis</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <div>
+    <div class="pill"><i></i>Hecho en Puerto Rico, para negocios de Puerto Rico</div>
+    <h1>Tus libros, cuadrados. Con o sin internet.</h1>
+    <p class="lead">Facturas con IVU estatal y municipal, nómina con las retenciones de Puerto Rico, cheques, banco y reportes. En tu computadora, en español, y por mucho menos de lo que pagas por QuickBooks.</p>
+    <div class="cta"><a class="btn b-lime" href="#descargar">Probar 30 días gratis</a><a class="btn b-ghost" href="#precios">Ver precios</a></div>
+    <p class="small">Windows y Mac · Sin tarjeta para la prueba · Desde $299 al año, o tuyo para siempre</p>
+  </div>
+  <div class="shot">
+    <div class="win"><img src="img/inicio.webp" width="1600" height="1000" alt="Pantalla de inicio de Cobalt Balance con ingresos, gastos, ganancia neta, cuentas por cobrar e IVU por pagar"></div>
+    <div class="float f1"><small>IVU por pagar este mes</small><b>$3,228.40</b><small>Estatal y municipal, separado</small></div>
+    <div class="float f2"><small>Factura F-1025 · ATH Móvil</small><b>$1,338.00 <span class="ok">Pagada</span></b></div>
+  </div>
+</div></header>
+
+<div class="facts"><div class="wrap">
+  <span><svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Funciona sin internet</span>
+  <span><svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>IVU 10.5% + 1% municipal</span>
+  <span><svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Nómina incluida: SINOT, SUTA y Hacienda</span>
+  <span><svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tu contador entra gratis</span>
+  <span><svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Se actualiza solo</span>
+</div></div>
+
+<section class="band" id="funciones"><div class="wrap">
+  <h2>Todo el negocio en un solo programa</h2>
+  <p class="lead">Lo que haces cada semana, sin hojas de Excel ni tres programas distintos. Estas son pantallas reales del programa.</p>
+  <div class="tabs" role="tablist" aria-label="Funciones" id="tabs"></div>
+  <div class="feat" id="feat" role="tabpanel" aria-live="polite"></div>
+
+  <div class="grid3" id="more"></div>
+</div></section>
+
+<section class="band why"><div class="wrap">
+  <h2>Lo que las grandes no te dan</h2>
+  <p class="lead">Los programas en la nube te cobran todos los meses y suben el precio cada verano. Cobalt Balance está pensado para cómo trabaja un negocio aquí.</p>
+  <div class="grid3" id="why"></div>
+</div></section>
+
+<section class="band" id="precios"><div class="wrap">
+  <h2>Precios claros. Sin subidas sorpresa.</h2>
+  <p class="lead">Escoge cómo pagar. Todos los paquetes traen la contabilidad completa; cambian los usuarios, los empleados y las funciones avanzadas.</p>
+  <div class="seg" role="group" aria-label="Forma de pago" id="seg">
+    <button type="button" data-m="anual" aria-pressed="true">Anual</button>
+    <button type="button" data-m="mensual" aria-pressed="false">Mensual</button>
+    <button type="button" data-m="perm" aria-pressed="false">Permanente</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="plans" id="plans"></div>
+  <div class="all"><b>Todos incluyen:</b> facturas y cotizaciones con IVU, facturas recurrentes, pagos (ATH Móvil, tarjeta, cheque, transferencia), gastos, cheques impresos, inventario, banco en línea con PayPal y Stripe, conciliación, estado de resultados, balance general, reporte de IVU, respaldos diarios, acceso gratis para tu contador y 30 días de prueba con todo.</div>
+</div></section>
+
+<section class="band" id="compara" style="background:var(--soft)"><div class="wrap">
+  <h2>Cobalt Balance contra QuickBooks Online</h2>
+  <p class="lead">Comparado paquete por paquete, con los mismos usuarios. Te decimos también lo que todavía no tenemos.</p>
+  <div class="scroll" style="margin-top:26px;background:var(--card);border-radius:16px;border:1.5px solid var(--line)">
+    <table class="stack">
+      <thead><tr><th></th><th>Cobalt Balance</th><th>QuickBooks Online</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+  </div>
+  <p class="src">Precios de QuickBooks Online publicados por Intuit en Estados Unidos (Simple Start $38, Essentials $85, Plus $140 y Advanced $340 al mes, vigentes desde agosto de 2026), sin ofertas de entrada. QuickBooks es marca de Intuit Inc.; Cobalt Balance no está afiliado a Intuit.</p>
+</div></section>
+
+<section class="band" id="descargar"><div class="wrap">
+  <h2>Empieza hoy, en 5 minutos</h2>
+  <div class="steps">
+    <div class="step"><h3>Baja el programa</h3><p>Para Windows o Mac. Lo pones en una carpeta y lo abres; no hace falta instalar nada más.</p></div>
+    <div class="step"><h3>Úsalo 30 días gratis</h3><p>Con todas las funciones. Hay datos de ejemplo y una guía paso a paso para aprender sin miedo.</p></div>
+    <div class="step"><h3>Activa tu licencia</h3><p>Escoge tu paquete, recibes tu clave y la pegas en Ajustes. Todo lo que hiciste en la prueba se queda.</p></div>
+    <div class="step"><h3>Se mantiene al día solo</h3><p>Cuando sale una versión nueva, el programa la baja y te pregunta si reiniciar. Tus datos no se tocan.</p></div>
+  </div>
+  <div class="cta"><a class="btn b-co" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Windows-x64.zip">Descargar para Windows</a><a class="btn b-line" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Mac-arm64.zip">Mac con chip M</a><a class="btn b-line" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas/raw/main/Cobalt-Balance-Mac-x64.zip">Mac Intel</a></div>
+  <p class="note">Para comprar tu licencia o si tienes dudas: (787) 705-2885 o ventas@cobaltbalance.com</p>
+</div></section>
+
+<section class="band" id="preguntas" style="padding-top:0"><div class="wrap faq">
+  <h2>Preguntas</h2>
+  <div id="faq"></div>
+</div></section>
+
+<section class="band end"><div class="wrap">
+  <h2>Cuadra tus libros este mes.</h2>
+  <p class="lead">30 días gratis, con todo. Si te convence, desde $299 al año.</p>
+  <div class="cta"><a class="btn b-lime" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas">Probar gratis</a><a class="btn b-ghost" href="#precios">Ver precios</a></div>
+</div></section>
+
+<footer>
+  <div class="wrap">
+    <div><b>Cobalt Balance</b>Contabilidad para pequeñas empresas de Puerto Rico. Un producto de Cobalt Studio LLC, Gurabo, Puerto Rico.</div>
+    <div><b>Producto</b><a href="#funciones">Funciones</a><a href="#precios">Precios</a><a href="#compara">Compara</a><a href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas">Descargar</a></div>
+    <div><b>Ventas</b><a href="mailto:ventas@cobaltbalance.com">ventas@cobaltbalance.com</a><span>Comprar, renovar o subir de paquete</span></div>
+    <div><b>Contacto</b><a href="/contacto/">Escríbenos o llámanos</a><a href="tel:+17877052885">Teléfono: (787) 705-2885</a><a href="https://wa.me/13055059300">WhatsApp: +1 (305) 505-9300</a></div>
+    <div><b>Soporte</b><a href="mailto:soporte@cobaltbalance.com">soporte@cobaltbalance.com</a><span>Ayuda con el programa</span></div>
+  </div>
+  <div class="legal">© 2026 Cobalt Studio LLC. Cobalt Balance organiza tu contabilidad; no sustituye la asesoría de un contador. <a href="https://cobaltpr.studio" style="display:inline">cobaltpr.studio</a></div>
+</footer>
+
+<script>
+{
+const I = {
+  doc:'<path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6"/>',
+  people:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 3-6 7-6s7 2 7 6 M17 11a3 3 0 1 0 0-6 M18 15c2.5.5 4 2.3 4 6"/>',
+  bank:'<path d="M3 10l9-6 9 6 M5 10v8 M10 10v8 M14 10v8 M19 10v8 M3 21h18"/>',
+  chart:'<path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/>',
+  box:'<path d="M3 7l9-4 9 4-9 4z M3 7v10l9 4 9-4V7 M12 11v10"/>',
+  wifi:'<path d="M2 9a15 15 0 0 1 20 0 M5 12.5a10 10 0 0 1 14 0 M8.5 16a5 5 0 0 1 7 0 M12 20h.01 M3 3l18 18"/>',
+  key:'<path d="M15 7a4 4 0 1 1-3.5 6L4 20.5V22h3v-2h2v-2h2l1.5-1.5 M15.5 6.5h.01"/>',
+  flag:'<path d="M5 21V4 M5 4h11l-2 4 2 4H5"/>',
+  cloud:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 9a4.5 4.5 0 0 1-1 9z"/>',
+  ai:'<path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M6 18l2-2 M16 8l2-2 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5 M3 17.5l9 5 9-5"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5 4.5-5"/>',
+  update:'<path d="M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7"/>',
+  cash:'<path d="M3 6h18v12H3z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 9v.01 M18 15v.01"/>'
+};
+const ico = k => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+const feats = [
+  { k:'Facturas', img:'factura', alt:'Factura con IVU estatal y municipal y pago por ATH Móvil', t:'Factura y cobra en minutos', d:'Facturas profesionales con tu logo, el IVU calculado solo y el balance al día.', li:['IVU estatal (10.5%) y municipal (1%) por separado, o 4% para servicios B2B','Cotizaciones que se convierten en factura con un clic','Facturas recurrentes que se crean solas cada mes','Pagos por ATH Móvil, tarjeta, cheque o transferencia, completos o parciales'] },
+  { k:'Nómina', img:'nominas', alt:'Lista de nóminas con salarios, retenciones y aportaciones patronales', t:'La nómina de Puerto Rico, incluida', d:'Sin pagar un servicio de nómina aparte. Calcula, aprueba y envía talonarios.', li:['Seguro Social, Medicare, contribución de Hacienda, SINOT y SUTA','Horas regulares, horas extra y deducciones como plan médico','Talonarios por email, protegidos con los últimos 4 del Seguro Social','Reporte de retenciones listo para depositar'] },
+  { k:'Banco', img:'cheques', alt:'Registro de cheques impresos y su estado en el banco', t:'Banco, cheques y PayPal en un lugar', d:'Conecta tus cuentas, imprime cheques y cuadra con el estado bancario.', li:['Banco en línea, más PayPal y Stripe con sus comisiones separadas','Cheques impresos en papel de cheque, con el monto en letras','Conciliación bancaria paso a paso','Gastos pagados con banco o tarjeta de crédito, por categoría'] },
+  { k:'Reportes', img:'reportes', alt:'Estado de resultados del año con ingresos, gastos y ganancia neta', t:'Sabes dónde estás, siempre', d:'Los reportes que pide tu contador y los que necesitas tú para decidir.', li:['Estado de resultados y balance general','Reporte de IVU del mes para la planilla','Cuentas por cobrar y gastos por categoría','Exporta a CSV o imprime a PDF'] },
+  { k:'Inventario', img:'productos', alt:'Productos y servicios con precios, inventario y costo', t:'Inventario que se descuenta solo', d:'Cada venta rebaja la cantidad y registra el costo, sin que tú hagas asientos.', li:['Costo promedio y ganancia real por producto','Aviso cuando algo está por acabarse','Entradas de mercancía y ajustes de conteo','Reporte de inventario y su valor'] }
+];
+const more = [
+  ['layers','Varias empresas','Lleva más de un negocio o sede, cada uno con sus libros, y velos juntos en un reporte consolidado.'],
+  ['cloud','Nube cuando la quieras','Trabaja solo en tu computadora o conecta la nube para usarlo desde varias máquinas con tu equipo.'],
+  ['ai','Conector de IA','Pídele a tu asistente de IA que prepare la nómina o te explique los números. Tú apruebas.'],
+  ['shield','Tus datos, tuyos','Se guardan en tu equipo con respaldo diario. Si un día no renuevas, puedes verlos y exportarlos.'],
+  ['people','Tu contador incluido','Invita a tu contador sin pagar un usuario más, en todos los paquetes.'],
+  ['update','Siempre al día','El programa se actualiza solo, en la misma carpeta, con cada mejora.']
+];
+const why = [
+  ['wifi','Funciona sin internet','Si se va la luz del módem o el internet, sigues facturando. Lo que hagas se sincroniza cuando vuelva.'],
+  ['key','Puede ser tuyo para siempre','Con la licencia permanente pagas una vez. Las actualizaciones son opcionales, no una renta.'],
+  ['flag','Hecho para Puerto Rico','IVU estatal y municipal, nómina con SINOT y SUTA, ATH Móvil y todo en el español de aquí.'],
+  ['cash','Hasta 56% menos','Por los mismos usuarios, pagas mucho menos que QuickBooks Online, y la nómina ya viene incluida.'],
+  ['people','Soporte que te entiende','Te ayuda gente de aquí, en español, por email a soporte@cobaltbalance.com.'],
+  ['doc','Fácil desde el primer día','Guía paso a paso, datos de ejemplo para practicar y pantallas sin palabras de contable.']
+];
+const plans = [
+  { n:'Básico', who:'Para empezar o si trabajas solo', a:299, m:29.90, p:749, u:149, qb:38, qbn:'Simple Start', li:['1 usuario + tu contador','Nómina hasta 5 empleados','Toda la contabilidad'] },
+  { n:'Negocio', who:'Para un negocio con equipo pequeño', a:599, m:59.90, p:1499, u:299, qb:85, qbn:'Essentials', li:['3 usuarios + tu contador','Nómina hasta 25 empleados','Toda la contabilidad'] },
+  { n:'Pro', who:'Para crecer con varias sedes', a:899, m:89.90, p:2249, u:449, qb:140, qbn:'Plus', pop:1, li:['5 usuarios + tu contador','Empleados ilimitados','Varias empresas y consolidado','Conector de IA'] },
+  { n:'Empresa', who:'Para organizaciones con más gente', a:1799, m:179.90, p:4499, u:899, qb:340, qbn:'Advanced', li:['25 usuarios + tu contador','Empleados ilimitados','Varias empresas y consolidado','Conector de IA'] }
+];
+const cmp = [
+  ['Precio por año, 1 usuario','$299','$456'],
+  ['Precio por año, 5 usuarios','$899','$1,680'],
+  ['Precio por año, 25 usuarios','$1,799','$4,080'],
+  ['Comprarlo para siempre','<span class="y">Sí, desde $749</span>','<span class="n">No, solo suscripción</span>'],
+  ['Funciona sin internet','<span class="y">Sí</span>','<span class="n">No</span>'],
+  ['Nómina con retenciones de Puerto Rico','<span class="y">Incluida</span>','<span class="n">Servicio aparte, con costo adicional</span>'],
+  ['Cheques impresos y conciliación','<span class="y">Sí</span>','<span class="y">Sí</span>'],
+  ['Inventario','<span class="y">Todos los paquetes</span>','<span class="n">Desde Plus</span>'],
+  ['Varias empresas','<span class="y">Pro y Empresa, sin costo extra</span>','<span class="n">Una suscripción por empresa</span>'],
+  ['Acceso para tu contador','<span class="y">Gratis</span>','<span class="y">Gratis</span>'],
+  ['Proyectos y presupuestos','<span class="soon">En camino</span>','<span class="y">Desde Plus</span>'],
+  ['Permisos a la medida por usuario','<span class="soon">En camino</span>','<span class="y">En Advanced</span>'],
+  ['Programa en español de Puerto Rico','<span class="y">Sí</span>','<span class="n">Principalmente en inglés</span>']
+];
+const faq = [
+  ['¿Necesito internet para usarlo?','No. El programa vive en tu computadora y trabaja sin conexión. Solo necesitas internet para el banco en línea, enviar talonarios por email, la nube (si la usas) y las actualizaciones.'],
+  ['¿Dónde se guardan mis datos?','En tu computadora, con un respaldo automático cada día. Si activas la nube, también se guardan en un servidor seguro para usarlos desde otras máquinas.'],
+  ['¿Qué pasa si no renuevo la licencia anual?','Tienes 7 días de gracia. Después el programa queda en modo solo ver: no pierdes nada, puedes ver, imprimir y exportar todo, pero no añadir datos nuevos hasta que renueves.'],
+  ['¿Cómo funciona la licencia permanente?','Pagas una vez y el programa es tuyo. Incluye un año de actualizaciones; después, si quieres las versiones nuevas, renuevas solo el plan de actualizaciones. Si no, sigues usando tu versión sin límite de tiempo.'],
+  ['¿Cuánto cuesta pagar mes a mes?','Un 20% más que el anual: $29.90, $59.90, $89.90 o $179.90 al mes según el paquete. Puedes cambiar a anual cuando quieras.'],
+  ['¿Funciona en Mac?','Sí, en Mac con chip Apple o Intel, y en Windows 10 y 11.'],
+  ['¿Mi contador puede entrar?','Sí. En todos los paquetes invitas a tu contador sin que cuente como usuario.'],
+  ['¿Cómo compro o pido ayuda?','Llámanos al (787) 705-2885. Para comprar, renovar o subir de paquete también puedes escribir a ventas@cobaltbalance.com. Para ayuda con el programa: soporte@cobaltbalance.com.']
+];
+
+const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const tabs = document.getElementById('tabs'), feat = document.getElementById('feat');
+tabs.innerHTML = feats.map((f, i) => `<button class="tab" role="tab" id="t${i}" aria-selected="${i === 0}" data-i="${i}">${f.k}</button>`).join('');
+const showFeat = i => {
+  const f = feats[i];
+  feat.innerHTML = `<div><h3 style="font-size:28px">${f.t}</h3><p class="lead" style="font-size:17px">${f.d}</p><ul>${f.li.map(x => `<li>${x}</li>`).join('')}</ul></div><img src="img/${f.img}.webp" width="1600" height="1000" alt="${f.alt}" loading="lazy">`;
+  tabs.querySelectorAll('.tab').forEach((b, j) => b.setAttribute('aria-selected', j === i));
+};
+tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) showFeat(+b.dataset.i); });
+tabs.addEventListener('keydown', e => { const cur = feats.findIndex((_, j) => tabs.children[j].getAttribute('aria-selected') === 'true'); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = (cur + (e.key === 'ArrowRight' ? 1 : feats.length - 1)) % feats.length; showFeat(n); tabs.children[n].focus(); } });
+showFeat(0);
+const cards = (arr) => arr.map(([k, t, d]) => `<div class="card"><div class="ic">${ico(k)}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+document.getElementById('more').innerHTML = cards(more);
+document.getElementById('why').innerHTML = cards(why);
+
+const plansEl = document.getElementById('plans'), note = document.getElementById('note');
+const renderPlans = m => {
+  note.textContent = m === 'anual' ? 'Pagas una vez al año. Es la forma más económica.' : m === 'mensual' ? 'Sin compromiso de un año. Cuesta 20% más que el anual.' : 'Pagas una vez y es tuyo. Incluye 1 año de actualizaciones.';
+  plansEl.innerHTML = plans.map(p => {
+    const qbYear = p.qb * 12;
+    const price = m === 'anual' ? `<b>${money(p.a)}</b><span>/año</span>` : m === 'mensual' ? `<b>${money(p.m)}</b><span>/mes</span>` : `<b>${money(p.p)}</b><span>una vez</span>`;
+    const extra = m === 'anual' ? `QuickBooks ${p.qbn}: ${money(qbYear)}/año` : m === 'mensual' ? `QuickBooks ${p.qbn}: ${money(p.qb)}/mes` : `Actualizaciones opcionales: ${money(p.u)}/año desde el segundo año`;
+    const save = m === 'anual' ? `Ahorras ${money(qbYear - p.a)} al año` : m === 'mensual' ? `Ahorras ${money(+(p.qb - p.m).toFixed(2))} al mes` : `En 3 años: ${money(p.p + 2 * p.u)} vs ${money(qbYear * 3)}`;
+    return `<div class="plan${p.pop ? ' pop' : ''}">${p.pop ? '<span class="tag">El más escogido</span>' : ''}<h3>${p.n}</h3><div class="who">${p.who}</div><div class="price">${price}</div><div class="extra">${extra}</div><span class="save">${save}</span><ul>${p.li.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${p.pop ? 'b-co' : 'b-line'}" href="mailto:ventas@cobaltbalance.com?subject=${encodeURIComponent('Quiero Cobalt Balance ' + p.n)}">Quiero ${p.n}</a></div>`;
+  }).join('');
+};
+const seg = document.getElementById('seg');
+seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderPlans(b.dataset.m); });
+renderPlans('anual');
+
+document.getElementById('cmp').innerHTML = cmp.map(([a, b, c]) => `<tr><th scope="row" style="font-weight:600">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('');
+document.getElementById('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.stack th[scope=row]:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
