@@ -120,13 +120,14 @@ Deno.serve(async (req) => {
       error: "Entra de nuevo."
     }, 401);
     if (b.accion === "datos") {
-      const [pruebas, orgs, resumen] = await Promise.all([
+      const [pruebas, orgs, resumen, ventas] = await Promise.all([
         rest("pruebas?select=*&order=created_at.desc&limit=5000"),
         rest("orgs?select=id,name,plan,max_users,license_id,license_exp,trial_ends,created_at&order=created_at.desc&limit=5000"),
         rest("rpc/admin_resumen_orgs", {
           method: "POST",
           body: "{}"
-        })
+        }),
+        rest("ventas?select=id,created_at,estado,paquete,tipo,monto,negocio,email,telefono,pagador,licencia_ref,licencia_vence,pagado_at,paypal_sub&estado=neq.pendiente&order=created_at.desc&limit=5000").catch(() => [])
       ]);
       const extra = new Map((resumen || []).map((r) => [
         r.org_id,
@@ -134,6 +135,7 @@ Deno.serve(async (req) => {
       ]));
       return json({
         pruebas,
+        ventas,
         orgs: (orgs || []).map((o) => ({
           ...o,
           ...extra.get(o.id) || {}

@@ -40,3 +40,34 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.admin_resumen_orgs() from public, anon, authenticated;
 grant execute on function public.admin_resumen_orgs() to service_role;
+
+-- =========================================================
+-- v1.6: Compra de licencias con PayPal
+-- =========================================================
+create table if not exists public.ventas (
+  id              uuid primary key default gen_random_uuid(),
+  created_at      timestamptz not null default now(),
+  estado          text not null default 'pendiente',   -- pendiente | pagada | activa | cancelada
+  paquete         text not null,                        -- basico | negocio | pro | empresa
+  tipo            text not null,                        -- mensual | anual | permanente
+  monto           numeric(10,2) not null,
+  negocio         text not null,
+  email           text not null,
+  telefono        text,
+  paypal_order    text,
+  paypal_sub      text,
+  pagador         text,                                 -- email de PayPal de quien pagó
+  licencia_ref    text unique,
+  licencia_key    text,
+  licencia_vence  date,
+  pagado_at       timestamptz,
+  renovado_at     timestamptz
+);
+alter table public.ventas enable row level security;  -- solo las Edge Functions
+
+create table if not exists public.config (
+  clave text primary key,
+  valor jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.config enable row level security;
