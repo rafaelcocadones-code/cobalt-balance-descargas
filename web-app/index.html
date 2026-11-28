@@ -770,7 +770,7 @@ let LIC = null, LIC_INFO = null;
 /* Paquetes, prueba y licencias.
    La clave (CB1) lleva: n nombre, i referencia, p paquete, t tipo (anual | mensual | permanente),
    e vence (anual y mensual), up updates hasta (permanente), u usuarios y x empleados (opcionales, cambian el límite del paquete). */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 const APP_RELEASE = '2026-11-28';   // fecha de salida de esta versión
 const TRIAL_DAYS = 30, GRACE_DAYS = 7;
 const PLANS = {
@@ -809,6 +809,31 @@ async function loadLicense(){
   if (LIC) syncLicenseToCloud();
   renewMonthly();
 }
+/* Compra desde el programa: la página de compra recibe el código de esta instalación y,
+   cuando el pago se confirma, el programa encuentra la licencia y se activa solo. */
+const buyUrl = () => CONTACT.comprar + '?i=' + Reg.id();
+const Buy = {
+  timer:null, until:0,
+  watch(){ this.until = Date.now() + 45 * 60000; Reg.set('cb_buy_pending', String(this.until)); if (!this.timer) { this.timer = setInterval(() => this.check(), 15000); } },
+  resume(){ const u = Number(Reg.get('cb_buy_pending')) || 0; if (u > Date.now() || (!LIC && Reg.get('cb_reg_done'))) { this.until = Math.max(u, Date.now() + 60000); this.check(); if (u > Date.now() && !this.timer) this.timer = setInterval(() => this.check(), 15000); } },
+  stop(){ clearInterval(this.timer); this.timer = null; Reg.set('cb_buy_pending', ''); },
+  async check(){
+    if (Date.now() > this.until) return this.stop();
+    try {
+      const r = await fetch(COMPRAR_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'mi_licencia', install_id:Reg.id() }) });
+      const j = await r.json(); if (!j.key) return;
+      const cur = company()?.licenseKey || '';
+      if (j.key === cur) return this.stop();
+      const l = await verifyLicense(j.key); if (!l || l.expired) return;
+      if (LIC && cur && LIC.plan === l.plan && LIC.type === l.type && (LIC.exp || '9999') >= (l.exp || '9999')) return this.stop();
+      this.stop();
+      put('settings', Object.assign({}, company(), { licenseKey:j.key })); await loadLicense(); render(); Reg.set('cb_reg_seen', ''); Reg.flush();
+      const el = document.createElement('div'); el.className = 'modal-bg'; el.style.zIndex = 70;
+      el.innerHTML = `<div class="modal" style="width:min(460px,100%)"><div class="body" style="text-align:center;padding:28px 24px"><div style="width:56px;height:56px;margin:0 auto 12px">${COBALT_ICON}</div><h3 style="margin:0 0 6px">¡Gracias por tu compra!</h3><p style="margin:0">Tu licencia se activó sola. Tienes el paquete <b>${esc(LIC.planLabel)}</b> (${esc(LIC_TYPES[LIC.type])})${LIC.exp ? ', hasta el ' + fdate(LIC.exp) : ''}.</p></div><footer><span class="spacer"></span><button class="btn pri">Seguir trabajando</button></footer></div>`;
+      document.body.appendChild(el); el.querySelector('button').onclick = () => el.remove();
+    } catch(e) {}
+  },
+};
 /* Licencia mensual (suscripción de PayPal): cuando falta poco para vencer, pide la nueva al servidor */
 let RENEW_TRIED = '';
 async function renewMonthly(){
@@ -848,9 +873,9 @@ function licenseLocked(kind){ if (kind === 'settings' || Practice.on) return fal
 const upgradeMsg = what => `${what} viene en los paquetes Pro y Empresa. Cámbiate de paquete en cobaltbalance.com/comprar.`;
 function accessBar(){
   const a = access();
-  if (a.mode === 'trial') return `<div class="pbar">${icon('learn', 18)}<span><b>Prueba gratis:</b> te ${a.left === 1 ? 'queda 1 día' : 'quedan ' + a.left + ' días'} con todas las funciones del paquete Pro.</span><span class="spacer"></span><a class="btn sm pri" href="${CONTACT.comprar}" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
+  if (a.mode === 'trial') return `<div class="pbar">${icon('learn', 18)}<span><b>Prueba gratis:</b> te ${a.left === 1 ? 'queda 1 día' : 'quedan ' + a.left + ' días'} con todas las funciones del paquete Pro.</span><span class="spacer"></span><a class="btn sm pri" href="${buyUrl()}" onclick="Buy.watch()" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
   if (a.mode === 'grace') return `<div class="pbar">${icon('learn', 18)}<span><b>Tu licencia venció el ${fdate(LIC.exp)}.</b> Tienes hasta el ${fdate(addDays(LIC.exp, GRACE_DAYS))} para renovarla antes de que el programa quede en modo solo ver.</span><span class="spacer"></span><button class="btn sm" onclick="go('#/ajustes/marca')">Renovar</button></div>`;
-  if (a.mode === 'locked') return `<div class="pbar">${icon('learn', 18)}<span><b>Modo solo ver.</b> ${esc(lockMsg())}</span><span class="spacer"></span><a class="btn sm pri" href="${CONTACT.comprar}" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
+  if (a.mode === 'locked') return `<div class="pbar">${icon('learn', 18)}<span><b>Modo solo ver.</b> ${esc(lockMsg())}</span><span class="spacer"></span><a class="btn sm pri" href="${buyUrl()}" onclick="Buy.watch()" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
   return '';
 }
 /* La nube guarda el paquete para limitar los usuarios también en el servidor */
@@ -898,7 +923,7 @@ function marcaView(tabs){
     </div>
     <div class="card"><h3>Comprar y ayuda</h3>
       <p><b>Comprar, renovar o subir de paquete</b><br>En línea con PayPal o tarjeta; recibes la licencia al momento.</p>
-      <p><a class="btn pri" href="${CONTACT.comprar}" target="_blank" rel="noopener">Comprar licencia</a></p>
+      <p><a class="btn pri" href="${buyUrl()}" onclick="Buy.watch()" target="_blank" rel="noopener">Comprar licencia</a></p>
       <p><b>Ventas</b><br>${mailLink(CONTACT.ventas, 'Licencia de Cobalt Balance')} · <span style="white-space:nowrap">(787) 705-2885</span></p>
       <p><b>Ayuda con el programa</b><br>${mailLink(CONTACT.soporte, 'Ayuda con Cobalt Balance')}</p>
       <p class="muted" style="margin-bottom:0">Si escribes a soporte, di qué estabas haciendo y manda una foto de la pantalla.</p>
@@ -2936,6 +2961,7 @@ const Reg = {
   render();
   Sync.run();
   Reg.start();
+  Buy.resume();
 })();
 </script>
 </body>

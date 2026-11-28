@@ -100,6 +100,7 @@ const PL = [
 ];
 const TIPOS = { mensual:{ n:'Mensual', d:'Se cobra solo cada mes. Cancelas cuando quieras.' }, anual:{ n:'Anual', d:'Un pago al año. Te ahorras 2 meses.' }, permanente:{ n:'Permanente', d:'Pagas una vez. Incluye 1 año de actualizaciones.' } };
 const qs = new URLSearchParams(location.search);
+const INST = /^[0-9a-f-]{36}$/i.test(qs.get('i') || '') ? qs.get('i') : '';
 let CFG = null, paq = PL.some(p => p.id === qs.get('p')) ? qs.get('p') : 'pro', tipo = TIPOS[qs.get('t')] ? qs.get('t') : 'mensual', venta = null;
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -125,7 +126,7 @@ function datos(){
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) throw new Error('Escribe un email válido.');
   return d;
 }
-async function prepare(){ $('err').textContent = ''; const d = datos(); const j = await api(Object.assign({ accion:'preparar', paquete:paq, tipo }, d)); venta = j; return j; }
+async function prepare(){ $('err').textContent = ''; const d = datos(); const j = await api(Object.assign({ accion:'preparar', paquete:paq, tipo, install_id:INST }, d)); venta = j; return j; }
 function fail(e){ $('err').textContent = e.message || String(e); }
 function success(j){
   const p = PL.find(x => x.id === j.paquete);
@@ -134,7 +135,7 @@ function success(j){
   box.innerHTML = `<h2>¡Gracias! Tu compra está lista.</h2><p>Paquete <b>${esc(p ? p.n : j.paquete)}</b> · ${esc(TIPOS[j.tipo].n)}${j.vence ? ' · válida hasta el ' + new Date(j.vence + 'T12:00:00').toLocaleDateString('es-PR', { day:'numeric', month:'long', year:'numeric' }) : ''}${j.tipo === 'mensual' ? ' (se renueva sola cada mes)' : ''}.</p>
     <p style="margin:0"><b>Tu licencia:</b></p><div class="key" id="key">${esc(j.key)}</div>
     <button class="btn" id="copy">Copiar licencia</button>
-    <h3 style="margin:22px 0 4px">Cómo activarla</h3><ol><li>Abre Cobalt Balance.</li><li>Ve a <b>Ajustes → Licencia y marca</b>.</li><li>Pega la licencia y pulsa <b>Activar licencia</b>.</li></ol>
+    ${INST ? '<p style="margin:14px 0 0;padding:12px 14px;background:#dcfce7;border-radius:12px;color:#14532d"><b>Vuelve a Cobalt Balance:</b> tu licencia se activa sola en unos segundos. Si no, pégala como se explica abajo.</p>' : ''}<h3 style="margin:22px 0 4px">Cómo activarla</h3><ol><li>Abre Cobalt Balance.</li><li>Ve a <b>Ajustes → Licencia y marca</b>.</li><li>Pega la licencia y pulsa <b>Activar licencia</b>.</li></ol>
     <p class="note">Guarda esta licencia en un lugar seguro. Número de referencia: <b>${esc(j.ref)}</b>. Si la pierdes, escríbenos con ese número a ventas@cobaltbalance.com.</p>
     <a class="btn line" href="/">Volver al inicio</a>`;
   $('copy').onclick = () => navigator.clipboard.writeText(j.key).then(() => { $('copy').textContent = '¡Copiada!'; }, () => { const r = document.createRange(); r.selectNodeContents($('key')); getSelection().removeAllRanges(); getSelection().addRange(r); });
