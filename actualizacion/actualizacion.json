@@ -1,9 +1,9 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "electron": "33.4.11",
   "fecha": "2026-11-28",
-  "notas": "Recorrido de bienvenida y guía de uso actualizada.",
-  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.6.2.asar",
-  "sha256": "bbb044a4ebb69be27907dbcec0ef47f1abce77309b4343267061859b2e670d30",
-  "sig": "MEYCIQDfDz5eWUKV6uyxGlUxJpW4zEVu/pG1uXRn4yz/0hWdaQIhAOlG6malK5RMmhNkOMKKajdudFVsaWvfkeSVnCP3kTct"
+  "notas": "Conectar la nube ahora solo pide email y contraseña.",
+  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.6.3.asar",
+  "sha256": "ab7814aefe66309bff7d31afbf4381e35fd55c27d41c57729b40bab7144d83b5",
+  "sig": "MEUCIQCVVO9o+KjJoEpn6PfeABuGrWb50RDQX94u8ArkLybBjAIgNNipB9Q0B172P1J7fdismEOBC9BXMYB2/0dapggslRE="
 }

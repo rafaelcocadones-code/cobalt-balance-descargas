@@ -447,7 +447,7 @@ const Sync = {
     const c = this.cfg; c.email = email; c.session = null;
     const path = signup ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
     const b = await this.http(path, { method:'POST', body:JSON.stringify({ email, password }) }, false);
-    if (!b.access_token) throw new Error('Cuenta creada. Confirma tu email y luego entra.');
+    if (!b.access_token) throw new Error('Cuenta creada. Te enviamos un email para confirmarla: ábrelo y después pulsa Entrar.');
     this.saveSession(b);
     await this.ensureOrg();
   },
@@ -770,7 +770,7 @@ let LIC = null, LIC_INFO = null;
 /* Paquetes, prueba y licencias.
    La clave (CB1) lleva: n nombre, i referencia, p paquete, t tipo (anual | mensual | permanente),
    e vence (anual y mensual), up updates hasta (permanente), u usuarios y x empleados (opcionales, cambian el límite del paquete). */
-const APP_VERSION = '1.6.2';
+const APP_VERSION = '1.6.3';
 const APP_RELEASE = '2026-11-28';   // fecha de salida de esta versión
 const TRIAL_DAYS = 30, GRACE_DAYS = 7;
 const PLANS = {
@@ -2787,13 +2787,15 @@ VIEWS.ajustes = tab => {
       <h3>Modo híbrido: offline + online</h3>
       <p class="muted" style="margin-top:-6px">Todo se guarda primero en este equipo, así que la app funciona sin internet. Cuando hay conexión, los cambios se sincronizan con la nube (Supabase) y se comparten con otros equipos y usuarios de la misma empresa.</p>
       <div class="row" style="margin:10px 0 16px"><span class="pill ${Sync.ready() ? 'p-ok' : 'p-mute'}">${Sync.ready() ? 'Conectado a: ' + esc(s.orgName) : 'No conectado'}</span><span class="pill p-mute">${Sync.pending()} cambios pendientes</span>${s.lastSyncAt ? `<span class="muted">Última sync: ${new Date(s.lastSyncAt).toLocaleString('es-PR')}</span>` : ''}${Sync.lastError ? `<span class="pill p-bad">${esc(Sync.lastError)}</span>` : ''}</div>
-      <form id="srvForm" class="fgrid" onsubmit="event.preventDefault();db.sync.url=this.url.value.trim();db.sync.key=this.key.value.trim();persist();toast('Servidor guardado');render()">
-        ${field('url','URL del servidor (Supabase)', s.url, 'url', 'placeholder="https://xxxx.supabase.co"')}${field('key','Clave pública (anon key)', s.key, 'text')}
-        <div style="align-self:end"><button class="btn">Guardar servidor</button></div></form>
-      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      ${logged ? '' : `<p style="margin:0 0 12px"><b>¿Primera vez?</b> Escribe tu email y escoge una contraseña, y pulsa <b>Crear cuenta</b>. <b>¿Ya tienes cuenta?</b> Escríbela y pulsa <b>Entrar</b>.</p>`}
       ${logged ? `<div class="row"><div>Sesión: <b>${esc(s.session.email || s.email)}</b></div><span class="spacer"></span><label class="row" style="gap:6px"><input type="checkbox" style="width:auto" ${s.auto ? 'checked' : ''} onchange="db.sync.auto=this.checked;persist()"> Sincronizar automáticamente</label><button class="btn pri" onclick="Sync.run(true)">Sincronizar ahora</button><button class="btn" onclick="Sync.logout();render()">Cerrar sesión</button></div>`
       : `<form class="fgrid" id="loginForm">${field('email','Email', s.email, 'email', 'required')}${field('password','Contraseña', '', 'password', 'required minlength="6"')}
           <div class="row" style="align-self:end"><button class="btn pri" name="act" value="login">Entrar</button><button class="btn" name="act" value="signup">Crear cuenta</button></div></form>`}
+      <details style="margin-top:18px"><summary class="muted" style="cursor:pointer">Servidor (avanzado)</summary>
+      <p class="muted" style="font-size:12.5px">No necesitas tocar esto: el programa usa el servidor de Cobalt Balance. Solo cámbialo si Cobalt Studio te dio un servidor propio.</p>
+      <form id="srvForm" class="fgrid" onsubmit="event.preventDefault();db.sync.url=this.url.value.trim();db.sync.key=this.key.value.trim();persist();toast('Servidor guardado');render()">
+        ${field('url','URL del servidor', s.url, 'url', 'placeholder="Se llena solo al conectar"')}${field('key','Clave pública', s.key, 'text', 'placeholder="Se llena sola al conectar"')}
+        <div style="align-self:end"><button class="btn">Guardar servidor</button></div></form></details>
     </div>${Sync.ready() ? usersCard() : ''}`;
   }
   if (tab === 'datos') {
@@ -2810,7 +2812,10 @@ document.addEventListener('submit', async ev => {
   if (ev.target.id !== 'loginForm') return; ev.preventDefault();
   if (Practice.on) return toast('En modo práctica no se conecta la nube. Sal del modo práctica primero.');
   const f = ev.target; const act = ev.submitter?.value || 'login';
-  if (!db.sync.url || !db.sync.key) return toast('Primero guarda la URL y la clave del servidor');
+  if (!db.sync.url || !db.sync.key) {
+    try { const r = await fetch(REG_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'nube' }) }); const j = await r.json(); if (!j.url || !j.key) throw new Error(); db.sync.url = j.url; db.sync.key = j.key; persist(); }
+    catch(e) { return toast('No pude conectar con la nube. Revisa tu internet y prueba otra vez.'); }
+  }
   try { await Sync.login(f.email.value.trim(), f.password.value, act === 'signup'); toast('Conectado a ' + db.sync.orgName); await Sync.run(true); render(); }
   catch(e) { toast(e.message); }
 });
