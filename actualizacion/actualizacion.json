@@ -1,0 +1,9 @@
+{
+  "version": "1.5.0",
+  "electron": "33.4.11",
+  "fecha": "2026-11-28",
+  "notas": "Correos de ventas y soporte, conector de IA más simple y actualizaciones automáticas.",
+  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.5.0.asar",
+  "sha256": "a4a9035bf4ccaf31d4816e7adcc851a81da4255310c2a5df1481da636cbe322e",
+  "sig": "MEYCIQDPAi0Qe0snxi50UH/6iZQ0K2DyoStzj6CUypgKaZJaiAIhAPavrpcHu6Ae3yXiwknQGsBGW7C4HvD/ovmgHfTYsS9S"
+}
