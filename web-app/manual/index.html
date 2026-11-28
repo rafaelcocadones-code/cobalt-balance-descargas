@@ -100,6 +100,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <li><a href="#cotizaciones">Cotizaciones y facturas que se repiten</a></li>
       <li><a href="#cobrar">Cobrar una factura</a></li>
       <li><a href="#inventario">Inventario</a></li>
+      <li><a href="#proyectos">Proyectos</a></li>
       <li><a href="#gastos">Anotar gastos</a></li>
       <li><a href="#cheques">Escribir cheques</a></li>
       <li><a href="#transferencias">Pagar la tarjeta y mover dinero</a></li>
@@ -108,6 +109,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <li><a href="#bancolinea">Banco en línea, PayPal y Stripe</a></li>
       <li><a href="#conciliar">Cuadrar con el banco</a></li>
       <li><a href="#reportes">Reportes y el IVU del mes</a></li>
+      <li><a href="#presupuestos">Presupuesto del año</a></li>
       <li><a href="#nube">Respaldos y la nube</a></li>
       <li><a href="#licencia">Comprar o renovar tu licencia</a></li>
       <li><a href="#actualizaciones">Actualizaciones</a></li>
@@ -328,8 +330,22 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <div class="note tip"><strong>Dónde ver cuánto vale</strong>En <b class="ui">Reportes → Inventario</b> ves la cantidad y el valor de cada producto, y el costo de lo vendido.</div>
     </section>
 
+    <section id="proyectos" aria-labelledby="h-proyectos">
+      <h2 id="h-proyectos"><span class="n">9</span>Proyectos: cuánto ganas en cada trabajo</h2>
+      <p class="why">Si haces trabajos grandes (una remodelación, un evento, un contrato), un proyecto junta sus facturas y sus gastos. Así sabes si ese trabajo te dejó dinero o te costó.</p>
+      <ol class="steps">
+        <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Proyecto</b>, o entra a <b class="ui">Ventas → Proyectos</b>.</li>
+        <li>Ponle un nombre y, si quieres, el cliente. Puedes escribir lo que piensas cobrar y gastar (el presupuesto del proyecto).</li>
+        <li>Cuando hagas una factura, un gasto o un cheque de ese trabajo, escoge el proyecto en el campo <b class="ui">Proyecto</b>.</li>
+        <li>Abre el proyecto para ver ingresos, costos, ganancia y margen, con barras contra lo presupuestado.</li>
+        <li>Cuando termines, cambia el estado a <b class="ui">Terminado</b>. Deja de salir en las listas para escoger, pero no se borra nada.</li>
+      </ol>
+      <figure><img src="proyecto.jpg" alt="Pantalla de un proyecto con ingresos, costos, ganancia y margen" width="1120" height="720"><figcaption>Un proyecto: lo cobrado, lo gastado y lo que te queda.</figcaption></figure>
+      <div class="note tip"><strong>Todos tus proyectos juntos</strong>En <b class="ui">Reportes → Proyectos</b> ves la ganancia de cada uno en las fechas que escojas, del que más dejó al que menos.</div>
+    </section>
+
     <section id="gastos">
-      <h2><span class="n">9</span>Anotar gastos</h2>
+      <h2><span class="n">10</span>Anotar gastos</h2>
       <p class="why">Cada gasto que anotas baja tu ganancia en los reportes. Si no los anotas, parecerá que ganas más de lo real.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Gasto</b>.</li>
@@ -341,11 +357,11 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       </ol>
       <figure><img src="gasto.jpg" alt="Ventana para anotar un gasto nuevo" width="1120" height="720"><figcaption>Un gasto nuevo. La categoría decide en qué renglón del reporte aparece.</figcaption></figure>
       <div class="note tip"><strong>Si no sabes qué categoría usar</strong>Usa <b class="ui">Otros gastos</b> y escribe una nota. Tu contador puede cambiarla después abriendo el gasto.</div>
-      <div class="note warn"><strong>No lo anotes dos veces</strong>Si pagaste con un cheque, usa solo <b class="ui">Cheque</b> (capítulo 8). No hagas además un gasto por lo mismo.</div>
+      <div class="note warn"><strong>No lo anotes dos veces</strong>Si pagaste con un cheque, usa solo <b class="ui">Cheque</b> (capítulo 11). No hagas además un gasto por lo mismo.</div>
     </section>
 
     <section id="cheques">
-      <h2><span class="n">10</span>Escribir cheques</h2>
+      <h2><span class="n">11</span>Escribir cheques</h2>
       <p class="why">El programa lleva el registro de tus cheques, escribe el monto en letras y lo imprime sobre tu papel de cheques.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Cheque</b>.</li>
@@ -371,7 +387,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="transferencias">
-      <h2><span class="n">11</span>Pagar la tarjeta y mover dinero</h2>
+      <h2><span class="n">12</span>Pagar la tarjeta y mover dinero</h2>
       <p class="why">Pagar la tarjeta de crédito no es un gasto nuevo: los gastos ya los anotaste cuando compraste. Es mover dinero del banco a la tarjeta.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Transferencia</b>.</li>
@@ -389,7 +405,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
 
 
     <section id="nomina">
-      <h2><span class="n">12</span>Hacer la nómina</h2>
+      <h2><span class="n">13</span>Hacer la nómina</h2>
       <p class="why">El programa calcula el pago de cada empleado, hace el talonario y lo registra en la contabilidad. Tú solo pones las horas.</p>
       <h3>Antes de la primera nómina</h3>
       <ol class="steps">
@@ -411,23 +427,23 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <h3>El talonario por email</h3>
       <ul>
         <li>El PDF va protegido con contraseña: los <strong>últimos 4 dígitos del Seguro Social</strong> del empleado. Díselo a tus empleados.</li>
-        <li>Para enviar necesitas internet y la nube conectada (capítulo 14).</li>
+        <li>Para enviar necesitas internet y la nube conectada (capítulo 19).</li>
         <li>Si un empleado no tiene email o le faltan los 4 dígitos, el programa te avisa y no se lo envía. Puedes imprimirlo con <b class="ui">Descargar PDF</b>.</li>
         <li>Si el empleado responde el email, la respuesta te llega al email de la empresa.</li>
       </ul>
       <figure><img src="talonario.jpg" alt="Vista previa del talonario de un empleado" width="1120" height="720"><figcaption>El talonario muestra lo de este pago y lo acumulado del año.</figcaption></figure>
       <h3>Pagar las retenciones</h3>
-      <p>Lo que retienes a los empleados y lo que aporta la empresa queda en la cuenta <b class="ui">Retenciones de nómina por pagar</b>. Cuando lo deposites al IRS o a Hacienda, haz una <b class="ui">Transferencia</b> (capítulo 9): sale de Banco y se paga Retenciones de nómina por pagar. Para saber cuánto, usa <b class="ui">Reportes → Nómina y retenciones</b>.</p>
+      <p>Lo que retienes a los empleados y lo que aporta la empresa queda en la cuenta <b class="ui">Retenciones de nómina por pagar</b>. Cuando lo deposites al IRS o a Hacienda, haz una <b class="ui">Transferencia</b> (capítulo 12): sale de Banco y se paga Retenciones de nómina por pagar. Para saber cuánto, usa <b class="ui">Reportes → Nómina y retenciones</b>.</p>
       <div class="note warn"><strong>Importante</strong>El programa calcula con las tasas que tiene configuradas, pero no decide la retención de Hacienda de cada empleado ni radica planillas. Revisa las tasas y los reportes con tu contador.</div>
       <div class="note tip"><strong>Si te equivocaste</strong>Una nómina aprobada se puede <b class="ui">Anular</b>; se revierte en la contabilidad y haces otra. Si ya enviaste talonarios, avísales a los empleados.</div>
     </section>
 
     <section id="asistente">
-      <h2><span class="n">13</span>Que la IA te ayude con la nómina</h2>
+      <h2><span class="n">14</span>Que la IA te ayude con la nómina</h2>
       <p class="why">Puedes conectar un asistente de IA, como Claude, para que prepare la nómina por ti. Le hablas normal: "María trabajó 6 horas extra y José tiene un bono de $100".</p>
       <h3>Conectarlo</h3>
       <ol class="steps">
-        <li>Conecta la nube (capítulo 14).</li>
+        <li>Conecta la nube (capítulo 19).</li>
         <li>Entra a <b class="ui">Ajustes → Conector de IA</b> y pulsa <b class="ui">Crear enlace del conector</b>.</li>
         <li>Copia el enlace con <b class="ui">Copiar</b>. Solo se muestra una vez.</li>
         <li>En Claude, entra a Configuración → Conectores, pulsa "Añadir conector personalizado", ponle de nombre "Nómina" y pega el enlace.</li>
@@ -446,7 +462,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="bancolinea" aria-labelledby="h-bancolinea">
-      <h2 id="h-bancolinea"><span class="n">14</span>Banco en línea, PayPal y Stripe</h2>
+      <h2 id="h-bancolinea"><span class="n">15</span>Banco en línea, PayPal y Stripe</h2>
       <p class="why">En vez de anotar cada movimiento, conecta tu banco y tus cuentas de cobro. Los movimientos llegan solos y tú solo los confirmas.</p>
       <ol class="steps">
         <li>Primero conecta la nube en <b class="ui">Ajustes → Sincronización en la nube</b>. El banco en línea funciona con la nube.</li>
@@ -458,7 +474,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="conciliar">
-      <h2><span class="n">15</span>Cuadrar con el banco</h2>
+      <h2><span class="n">16</span>Cuadrar con el banco</h2>
       <p class="why">Una vez al mes comparas lo que anotaste con lo que dice el banco. Así encuentras cargos que olvidaste, errores y cheques sin cobrar. A esto se le llama conciliar.</p>
       <h3>Lo que necesitas</h3>
       <ul>
@@ -491,7 +507,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="reportes">
-      <h2><span class="n">16</span>Reportes y el IVU del mes</h2>
+      <h2><span class="n">17</span>Reportes y el IVU del mes</h2>
       <p class="why">Los reportes responden las preguntas del negocio. No tienes que hacer nada para prepararlos: salen de lo que anotaste.</p>
       <div class="tablewrap"><table>
         <tr><th>Reporte</th><th>Pregunta que responde</th></tr>
@@ -511,14 +527,27 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <ol class="steps">
         <li>En <b class="ui">Reportes → IVU</b>, pulsa <b class="ui">Este mes</b> o pon las fechas del mes que vas a reportar.</li>
         <li>Usa los totales de ventas, IVU estatal e IVU municipal para llenar tu planilla en SURI.</li>
-        <li>Cuando pagues, anótalo como transferencia de Banco a IVU por pagar (capítulo 9).</li>
+        <li>Cuando pagues, anótalo como transferencia de Banco a IVU por pagar (capítulo 12).</li>
       </ol>
       <figure><img src="ivu.jpg" alt="Reporte de IVU con ventas e impuesto estatal y municipal" width="1120" height="720"><figcaption>El reporte de IVU separa cada tasa.</figcaption></figure>
       <div class="note warn"><strong>Importante</strong>El reporte cuenta las ventas por la fecha de la factura. Confirma con tu contador que tu planilla se prepara de esa forma.</div>
     </section>
 
+    <section id="presupuestos" aria-labelledby="h-presupuestos">
+      <h2 id="h-presupuestos"><span class="n">18</span>Presupuesto del año</h2>
+      <p class="why">Un presupuesto es tu plan: cuánto esperas vender y gastar cada mes. Compararlo con lo real te avisa a tiempo cuando un gasto se está saliendo de control.</p>
+      <ol class="steps">
+        <li>Entra a <b class="ui">Contabilidad → Presupuestos</b> y escoge el año.</li>
+        <li>Escribe el monto de cada mes en cada cuenta. Si es igual todos los meses, pulsa <b class="ui">Mismo monto todo el año</b> debajo del nombre.</li>
+        <li>Para empezar rápido, pulsa <b class="ui">Llenar con lo real del año pasado</b> y súbelo o bájalo un porciento.</li>
+        <li>Ve a <b class="ui">Reportes → Presupuesto vs. real</b> y escoge las fechas.</li>
+      </ol>
+      <figure><img src="presupuesto.jpg" alt="Reporte de presupuesto contra lo real" width="1120" height="720"><figcaption>Presupuesto vs. real: en verde vas mejor que el plan, en rojo peor.</figcaption></figure>
+      <div class="note tip"><strong>Revísalo cada mes</strong>Cuando cierres el mes, mira este reporte con tu contador. Es la forma más rápida de ver dónde se va el dinero.</div>
+    </section>
+
     <section id="nube">
-      <h2><span class="n">17</span>Respaldos y la nube</h2>
+      <h2><span class="n">19</span>Respaldos y la nube</h2>
       <p class="why">Tus datos viven en tu computadora. Si se daña o te la roban, un respaldo es lo único que los recupera.</p>
       <h3>Hacer un respaldo</h3>
       <ol class="steps">
@@ -533,16 +562,22 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <p>La nube te deja usar el programa en varios equipos con los mismos datos, y darle acceso a tu contador.</p>
       <ol class="steps">
         <li>Entra a <b class="ui">Ajustes → Sincronización en la nube</b>.</li>
-        <li>Escribe la URL del servidor y la clave que te dio Cobalt Studio. Pulsa <b class="ui">Guardar servidor</b>.</li>
         <li>Escribe tu email y una contraseña. La primera vez pulsa <b class="ui">Crear cuenta</b>; después, <b class="ui">Entrar</b>.</li>
         <li>Desde ese momento los cambios se suben solos. El indicador de arriba debe decir "Sincronizado".</li>
       </ol>
       <p>En otra computadora, repite los pasos y entra con el mismo email. Tus datos bajan solos.</p>
+      <h3>Darle acceso a tu equipo, con permisos</h3>
+      <ol class="steps">
+        <li>Con la nube activa, en <b class="ui">Ajustes → Sincronización en la nube</b> busca <b class="ui">Usuarios de esta empresa</b>.</li>
+        <li>Invita a la persona con su email y escoge el rol: <b>Contador</b> o <b>Admin</b> ven todo; <b>Solo lectura</b> ve todo sin cambiar nada; <b>Usuario</b> puede tener permisos a la medida.</li>
+        <li>Para un <b>Usuario</b>, pulsa <b class="ui">Permisos</b> y marca solo lo que debe ver: Ventas, Compras, Nómina, Banco, Contabilidad, Reportes o Ajustes.</li>
+      </ol>
+      <div class="note tip"><strong>Ejemplo</strong>A quien factura dale solo <b>Ventas</b>: no verá la nómina ni los salarios. El servidor también lo bloquea, no es solo que se esconda en el menú.</div>
       <div class="note warn"><strong>Dos personas a la vez</strong>Si dos personas cambian el mismo registro, se queda el cambio más reciente. Pónganse de acuerdo sobre quién factura.</div>
     </section>
 
     <section id="licencia" aria-labelledby="h-licencia">
-      <h2 id="h-licencia"><span class="n">18</span>Comprar o renovar tu licencia</h2>
+      <h2 id="h-licencia"><span class="n">20</span>Comprar o renovar tu licencia</h2>
       <p class="why">Durante la prueba de 30 días tienes todo el paquete Pro. Para seguir después, compra tu licencia; todo lo que hiciste en la prueba se queda.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">Comprar</b> en el aviso de la prueba, o en <b class="ui">Ajustes → Licencia y marca → Comprar licencia</b>.</li>
@@ -561,7 +596,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="actualizaciones" aria-labelledby="h-actualizaciones">
-      <h2 id="h-actualizaciones"><span class="n">19</span>Actualizaciones</h2>
+      <h2 id="h-actualizaciones"><span class="n">21</span>Actualizaciones</h2>
       <p class="why">El programa se mantiene al día solo. No tienes que bajar nada otra vez.</p>
       <ol class="steps">
         <li>Al abrirlo, y cada 6 horas, el programa busca si hay versión nueva.</li>
@@ -572,7 +607,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="empresas">
-      <h2><span class="n">20</span>Varias empresas o sedes</h2>
+      <h2><span class="n">22</span>Varias empresas o sedes</h2>
       <p class="why">Si tienes más de una LLC o corporación, cada una necesita sus propios libros: su banco, sus clientes, su nómina y su número de patrono. El programa las guarda por separado y te deja verlas juntas cuando quieras.</p>
       <h3>Añadir otra empresa</h3>
       <ol class="steps">
@@ -614,7 +649,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="rutina">
-      <h2><span class="n">21</span>Tu rutina</h2>
+      <h2><span class="n">23</span>Tu rutina</h2>
       <p class="why">Llevar los libros al día toma pocos minutos si lo haces seguido.</p>
       <div class="tablewrap"><table>
         <tr><th>Cuándo</th><th>Qué hacer</th></tr>
@@ -627,7 +662,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="problemas">
-      <h2><span class="n">22</span>Si algo no sale</h2>
+      <h2><span class="n">24</span>Si algo no sale</h2>
       <dl>
         <dt>Windows no deja abrir el programa</dt><dd>En el aviso azul pulsa "Más información" y luego "Ejecutar de todas formas".</dd>
         <dt>"Ese número de factura ya existe"</dt><dd>Cambia el número de la factura por el siguiente libre.</dd>
@@ -635,7 +670,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
         <dt>"El monto excede el balance"</dt><dd>Estás cobrando más de lo que debe esa factura. Revisa el monto o la factura elegida.</dd>
         <dt>"El asiento no cuadra"</dt><dd>En un asiento manual, la suma de Débito debe ser igual a la de Crédito.</dd>
         <dt>El cheque sale movido</dt><dd>Corrige la posición en Ajustes, en los campos de ajuste en milímetros, y prueba otra vez en papel normal.</dd>
-        <dt>El banco en el programa no es el real</dt><dd>Falta el balance inicial (capítulo 2) o falta cuadrar con el banco (capítulo 12).</dd>
+        <dt>El banco en el programa no es el real</dt><dd>Falta el balance inicial (capítulo 2) o falta cuadrar con el banco (capítulo 16).</dd>
         <dt>"Esa licencia no es válida"</dt><dd>Faltó copiar una parte o venció. Pégala de nuevo completa, o pide una nueva a <a href="mailto:ventas@cobaltbalance.com">ventas@cobaltbalance.com</a>.</dd>
         <dt>"Sin últimos 4 del Seguro Social"</dt><dd>Abre el empleado y escribe los 4 dígitos. Sin ellos no se puede proteger ni enviar su talonario.</dd>
         <dt>No se enviaron los talonarios</dt><dd>Revisa que tengas internet y la nube conectada, y que cada empleado tenga email. El mensaje al terminar te dice a quién no le llegó y por qué.</dd>
@@ -646,7 +681,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="ayuda" aria-labelledby="h-ayuda">
-      <h2 id="h-ayuda"><span class="n">23</span>Ayuda y contacto</h2>
+      <h2 id="h-ayuda"><span class="n">25</span>Ayuda y contacto</h2>
       <p class="why">Estamos en Puerto Rico y te contestamos en español.</p>
       <ul>
         <li><b>Ayuda con el programa:</b> soporte@cobaltbalance.com. Di qué estabas haciendo y manda una foto de la pantalla.</li>
@@ -657,7 +692,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="glosario">
-      <h2><span class="n">24</span>Palabras que vas a ver</h2>
+      <h2><span class="n">26</span>Palabras que vas a ver</h2>
       <dl>
         <dt>Balance</dt><dd>Cuánto hay en una cuenta, o cuánto falta por pagar de una factura.</dd>
         <dt>Cuentas por cobrar</dt><dd>Lo que tus clientes te deben.</dd>

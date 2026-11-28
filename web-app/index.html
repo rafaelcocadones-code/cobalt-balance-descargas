@@ -216,7 +216,7 @@ const TAX = {
 /* =========================================================
    Almacenamiento local (offline-first)
    ========================================================= */
-const KINDS = ['settings','accounts','customers','vendors','items','invoices','payments','expenses','checks','journals','reconciliations','employees','payruns','bankconns','banktx','quotes','recurring','stockmoves'];
+const KINDS = ['settings','accounts','customers','vendors','items','invoices','payments','expenses','checks','journals','reconciliations','employees','payruns','bankconns','banktx','quotes','recurring','stockmoves','projects','budgets'];
 const STORE_KEY = 'cobalt-contable-v1';
 const CO_INDEX_KEY = 'cobalt-empresas-v1';
 const lsKey = id => (!id || id === 'main') ? STORE_KEY : STORE_KEY + ':' + id;
@@ -298,16 +298,32 @@ function freshDb(){
 /* CRUD genérico */
 const all = kind => db.data[kind].filter(r => !r.deleted);
 const get = (kind, id) => db.data[kind].find(r => r.id === id && !r.deleted);
+/* Permisos a la medida: el rol "usuario" puede tener solo algunas áreas */
+const AREAS = [['ventas','Ventas','Facturas, cotizaciones, pagos, clientes, productos y proyectos'],['compras','Compras','Gastos, cheques y proveedores'],['nomina','Nómina','Empleados y nóminas (incluye salarios)'],['banco','Banco','Banco en línea y conciliación bancaria'],['contabilidad','Contabilidad','Plan de cuentas, libro diario y presupuestos'],['reportes','Reportes','Ver los reportes y el resumen de Inicio'],['ajustes','Ajustes','Datos de la empresa, nómina y licencia']];
+const KIND_AREA = { customers:'ventas', items:'ventas', invoices:'ventas', quotes:'ventas', recurring:'ventas', payments:'ventas', projects:'ventas', stockmoves:'ventas', vendors:'compras', expenses:'compras', checks:'compras', employees:'nomina', payruns:'nomina', bankconns:'banco', banktx:'banco', reconciliations:'banco', accounts:'contabilidad', journals:'contabilidad', budgets:'contabilidad' };
+const ROUTE_AREA = { facturas:'ventas', factura:'ventas', cotizaciones:'ventas', cotizacion:'ventas', recurrentes:'ventas', pagos:'ventas', clientes:'ventas', cliente:'ventas', productos:'ventas', proyectos:'ventas', proyecto:'ventas', gastos:'compras', cheques:'compras', proveedores:'compras', proveedor:'compras', nominas:'nomina', nomina:'nomina', empleados:'nomina', banco:'banco', conciliar:'banco', cuentas:'contabilidad', diario:'contabilidad', presupuestos:'contabilidad', reportes:'reportes', consolidado:'reportes' };
+const myPerms = () => (!Practice.on && db?.sync?.orgId && db.sync.role === 'usuario' && Array.isArray(db.sync.permisos)) ? db.sync.permisos : null;
+const canArea = a => { const p = myPerms(); return !p || !a || p.includes(a); };
+function canWriteKind(kind){
+  const p = myPerms(); if (!p || kind === 'settings') return true;
+  if (p.includes(KIND_AREA[kind])) return true;
+  if (['customers','items'].includes(kind) && p.includes('ventas')) return true;
+  if (['vendors','items','stockmoves'].includes(kind) && p.includes('compras')) return true;
+  if (['expenses','payments','journals'].includes(kind) && p.includes('banco')) return true;
+  return false;
+}
+const NO_PERM = 'Tu usuario no tiene permiso para esta parte. Pídeselo al dueño de la empresa.';
 function readOnly(){ if (!Practice.on && db.sync?.role === 'lectura' && db.sync?.orgId) { toast('Tu usuario es de solo lectura en esta empresa.'); return true; } return false; }
 function put(kind, rec){
   if (readOnly()) throw new Error('Tu usuario es de solo lectura en esta empresa.');
+  if (!canWriteKind(kind)) { toast(NO_PERM); throw new Error(NO_PERM); }
   if (licenseLocked(kind)) { toast(lockMsg()); throw new Error(lockMsg()); }
   rec.updated_at = nowIso(); rec._dirty = true; if (rec.deleted === undefined) rec.deleted = false;
   const arr = db.data[kind]; const i = arr.findIndex(r => r.id === rec.id);
   if (i >= 0) arr[i] = rec; else arr.push(rec);
   persist(); Sync.schedule(); return rec;
 }
-function del(kind, id){ if (readOnly()) return; if (licenseLocked(kind)) return toast(lockMsg()); const r = db.data[kind].find(x => x.id === id); if (r) { r.deleted = true; r.updated_at = nowIso(); r._dirty = true; persist(); Sync.schedule(); } }
+function del(kind, id){ if (readOnly()) return; if (!canWriteKind(kind)) return toast(NO_PERM); if (licenseLocked(kind)) return toast(lockMsg()); const r = db.data[kind].find(x => x.id === id); if (r) { r.deleted = true; r.updated_at = nowIso(); r._dirty = true; persist(); Sync.schedule(); } }
 const company = () => get('settings','company');
 const acct = id => get('accounts', id);
 const acctName = id => { const a = acct(id); return a ? `${a.code} · ${a.name}` : '—'; };
@@ -340,10 +356,11 @@ const pillFor = s => `<span class="pill ${STATUS_PILL[s]||'p-mute'}">${esc(s)}</
 
 /* Genera todas las partidas del libro mayor */
 function postings(){
-  const P = [];
-  const add = (date, accountId, debit, credit, src, ref, memo, k) => P.push({ date, accountId, debit:r2(debit), credit:r2(credit), src, ref, memo, key:`${src}:${ref}:${accountId}${k === undefined ? '' : ':' + k}` });
+  const P = []; let PJ = '';
+  const add = (date, accountId, debit, credit, src, ref, memo, k) => P.push({ date, accountId, debit:r2(debit), credit:r2(credit), src, ref, memo, proj:PJ, key:`${src}:${ref}:${accountId}${k === undefined ? '' : ':' + k}` });
   all('invoices').forEach(inv => {
     if (inv.status === 'draft' || inv.status === 'void') return;
+    PJ = inv.projectId || '';
     const c = invCalc(inv); const memo = `Factura ${inv.number} · ${nameOf('customers', inv.customerId)}`;
     add(inv.date, ACC.AR, c.total, 0, 'invoice', inv.id, memo);
     const byAcc = {};
@@ -352,6 +369,7 @@ function postings(){
     if (c.tax) add(inv.date, ACC.IVU, 0, c.tax, 'invoice', inv.id, memo);
     inv.lines.forEach((l, k) => { if (l.itemId && l.cost !== undefined && l.cost !== null) { const v = r2((Number(l.qty)||0) * (Number(l.cost)||0)); if (v) { add(inv.date, ACC.COGS, v, 0, 'invoice', inv.id, memo + ' · costo', 'c' + k); add(inv.date, ACC.INV, 0, v, 'invoice', inv.id, memo + ' · costo', 'i' + k); } } });
   });
+  PJ = '';
   all('items').forEach(it => {
     if (!tracked(it)) return; const v = r2((Number(it.qtyStart)||0) * (Number(it.openCost ?? it.cost)||0)); if (!v) return;
     const memo = `Inventario inicial · ${it.name}`;
@@ -369,16 +387,19 @@ function postings(){
     add(p.date, ACC.AR, 0, p.amount, 'payment', p.id, memo);
   });
   all('expenses').forEach(e => {
+    PJ = e.projectId || '';
     const memo = `Gasto · ${nameOf('vendors', e.vendorId)}${e.memo ? ' · ' + e.memo : ''}`;
     add(e.date, e.accountId, e.amount, 0, 'expense', e.id, memo);
     add(e.date, e.paidFromAccountId || ACC.BANK, 0, e.amount, 'expense', e.id, memo);
   });
   all('checks').forEach(c => {
     if (c.status === 'void') return;
+    PJ = c.projectId || '';
     const memo = `Cheque #${c.number} · ${c.payee}${c.memo ? ' · ' + c.memo : ''}`;
     add(c.date, c.accountId, c.amount, 0, 'check', c.id, memo);
     add(c.date, c.bankAccountId || ACC.BANK, 0, c.amount, 'check', c.id, memo);
   });
+  PJ = '';
   all('payruns').forEach(r => {
     if (r.status !== 'approved') return;
     const memo = `Nómina ${r.number}`;
@@ -391,7 +412,7 @@ function postings(){
       if (l.er?.total) { add(r.payDate, ACC.ERTAX, l.er.total, 0, 'payrun', r.id, m + ' (patrono)', 'e' + i); add(r.payDate, ACC.PAYTAX, 0, l.er.total, 'payrun', r.id, m + ' (patrono)', 'p' + i); }
     });
   });
-  all('journals').forEach(j => (j.lines||[]).forEach((l, k) => add(j.date, l.accountId, l.debit||0, l.credit||0, 'journal', j.id, j.memo || 'Asiento manual', k)));
+  all('journals').forEach(j => { PJ = j.projectId || ''; (j.lines||[]).forEach((l, k) => add(j.date, l.accountId, l.debit||0, l.credit||0, 'journal', j.id, j.memo || 'Asiento manual', k)); });
   return P.sort((a,b) => a.date.localeCompare(b.date));
 }
 /* Saldo natural de cada cuenta en un rango */
@@ -451,15 +472,15 @@ const Sync = {
     this.saveSession(b);
     await this.ensureOrg();
   },
-  async myOrgs(){ return (await this.http(`/rest/v1/org_members?select=org_id,role,orgs(name)&user_id=eq.${this.cfg.session.user_id}`)).map(r => ({ id:r.org_id, role:r.role, name:r.orgs?.name || 'Empresa' })); },
+  async myOrgs(){ return (await this.http(`/rest/v1/org_members?select=org_id,role,permisos,orgs(name)&user_id=eq.${this.cfg.session.user_id}`)).map(r => ({ id:r.org_id, role:r.role, permisos:r.permisos || null, name:r.orgs?.name || 'Empresa' })); },
   async ensureOrg(){
     const c = this.cfg; const orgs = await this.myOrgs();
     // Empresas de la nube que ya están abiertas en otro archivo de este equipo
     const taken = new Set(Cos.list.filter(x => x.id !== CUR && x.orgId).map(x => x.orgId));
     const free = orgs.filter(o => !taken.has(o.id));
     const mine = free.find(o => o.id === c.orgId) || free.find(o => o.name.trim().toLowerCase() === (company().name || '').trim().toLowerCase()) || free[0];
-    if (mine) { c.orgId = mine.id; c.orgName = mine.name; c.role = mine.role; }
-    else { c.orgId = await this.http('/rest/v1/rpc/create_org', { method:'POST', body:JSON.stringify({ p_name: company().name }) }); c.orgName = company().name; c.role = 'owner'; }
+    if (mine) { c.orgId = mine.id; c.orgName = mine.name; c.role = mine.role; c.permisos = mine.permisos; }
+    else { c.orgId = await this.http('/rest/v1/rpc/create_org', { method:'POST', body:JSON.stringify({ p_name: company().name }) }); c.orgName = company().name; c.role = 'owner'; c.permisos = null; }
     c.lastPull = null; persist(); Cos.touch();
     // Las demás empresas a las que este usuario tiene acceso se añaden al selector
     const extra = free.filter(o => o.id !== c.orgId);
@@ -469,6 +490,7 @@ const Sync = {
   async push(){
     const c = this.cfg; const rows = []; const snap = [];
     KINDS.forEach(kind => db.data[kind].filter(r => r._dirty).forEach(r => {
+      if (!canWriteKind(kind)) { r._dirty = false; return; } // sin permiso: el servidor no lo aceptaría
       const { _dirty, ...data } = r;
       rows.push({ org_id:c.orgId, id:r.id, kind, data, updated_at:r.updated_at, deleted:!!r.deleted });
       snap.push([r, r.updated_at]);
@@ -514,6 +536,7 @@ const Sync = {
     this.busy = true; updatePill();
     try {
       this.restamped = 0;
+      try { const me = await this.http(`/rest/v1/org_members?select=role,permisos&org_id=eq.${this.cfg.orgId}&user_id=eq.${this.cfg.session.user_id}`); if (me?.[0] && (me[0].role !== this.cfg.role || JSON.stringify(me[0].permisos || null) !== JSON.stringify(this.cfg.permisos || null))) { this.cfg.role = me[0].role; this.cfg.permisos = me[0].permisos || null; persist(); render(); } } catch(e) {}
       const ro = this.cfg.role === 'lectura'; // solo lectura: solo baja, nunca sube
       let pushed = ro ? 0 : await this.push(); const pulled = await this.pull();
       if (this.restamped && !ro) pushed += await this.push();
@@ -770,7 +793,7 @@ let LIC = null, LIC_INFO = null;
 /* Paquetes, prueba y licencias.
    La clave (CB1) lleva: n nombre, i referencia, p paquete, t tipo (anual | mensual | permanente),
    e vence (anual y mensual), up updates hasta (permanente), u usuarios y x empleados (opcionales, cambian el límite del paquete). */
-const APP_VERSION = '1.6.3';
+const APP_VERSION = '1.7.0';
 const APP_RELEASE = '2026-11-28';   // fecha de salida de esta versión
 const TRIAL_DAYS = 30, GRACE_DAYS = 7;
 const PLANS = {
@@ -979,6 +1002,9 @@ const ICONS = {
   book:'<path d="M5 4h13v16H6.5A1.5 1.5 0 015 18.5z"/><path d="M5 18.5A1.5 1.5 0 016.5 17H18"/><path d="M9 8h6"/>',
   rec:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
   chart:'<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-7"/>',
+  folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M8 13h8"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>',
   employee:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c.8-2 2.5-3 4.5-3s3.7 1 4.5 3"/>',
   payroll:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
   ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
@@ -993,10 +1019,10 @@ const ICONS = {
 const icon = (n, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 const NAV = [
   ['', [['#/','Inicio','home'],['#/aprende','Aprende a usarlo','learn']]],
-  ['Ventas', [['#/facturas','Facturas','invoice'],['#/cotizaciones','Cotizaciones','quote'],['#/recurrentes','Facturas recurrentes','repeat'],['#/pagos','Pagos recibidos','pay'],['#/clientes','Clientes','users'],['#/productos','Productos y servicios','box']]],
+  ['Ventas', [['#/facturas','Facturas','invoice'],['#/cotizaciones','Cotizaciones','quote'],['#/recurrentes','Facturas recurrentes','repeat'],['#/pagos','Pagos recibidos','pay'],['#/clientes','Clientes','users'],['#/productos','Productos y servicios','box'],['#/proyectos','Proyectos','folder']]],
   ['Compras', [['#/gastos','Gastos','expense'],['#/cheques','Cheques','check'],['#/proveedores','Proveedores','vendor']]],
   ['Nómina', [['#/nominas','Nóminas','payroll'],['#/empleados','Empleados','employee']]],
-  ['Contabilidad', [['#/cuentas','Plan de cuentas','list'],['#/diario','Libro diario','book'],['#/banco','Banco en línea','bank'],['#/conciliar','Conciliación bancaria','rec'],['#/reportes','Reportes','chart']]],
+  ['Contabilidad', [['#/cuentas','Plan de cuentas','list'],['#/diario','Libro diario','book'],['#/banco','Banco en línea','bank'],['#/conciliar','Conciliación bancaria','rec'],['#/presupuestos','Presupuestos','target'],['#/reportes','Reportes','chart']]],
   ['', [['#/ajustes','Ajustes','gear']]],
 ];
 function closeNew(){ const m = document.getElementById('newMenu'); if (m) m.innerHTML = ''; }
@@ -1007,14 +1033,14 @@ function toggleNew(ev){
     <div><h4>Clientes</h4>${a('invoice','Factura',"go('#/factura/nueva')")}${a('quote','Cotización',"go('#/cotizacion/nueva')")}${a('pay','Pago recibido','recordPayment()')}${a('users','Cliente',"editContact('customers')")}</div>
     <div><h4>Proveedores</h4>${a('expense','Gasto','editExpense()')}${a('check','Cheque','editCheck()')}${a('vendor','Proveedor',"editContact('vendors')")}</div>
     <div><h4>Nómina</h4>${a('payroll','Hacer nómina','newPayrun()')}${a('employee','Empleado','editEmployee()')}</div>
-    <div><h4>Otros</h4>${a('rec','Transferencia','editTransfer()')}${a('book','Asiento manual','editJournal()')}${a('box','Producto o servicio','editItem()')}${Cos.list.length > 1 && !Practice.on ? a('building','Transferencia entre empresas','interTransfer()') : ''}</div></div>`;
+    <div><h4>Otros</h4>${a('rec','Transferencia','editTransfer()')}${a('book','Asiento manual','editJournal()')}${a('box','Producto o servicio','editItem()')}${a('folder','Proyecto','editProject()')}${Cos.list.length > 1 && !Practice.on ? a('building','Transferencia entre empresas','interTransfer()') : ''}</div></div>`;
 }
 document.addEventListener('click', closeNew);
 function go(h){ location.hash = h; }
 function renderNav(){
   const h = location.hash || '#/'; const base = '#/' + (h.split('/')[1] || '');
-  $('#nav').innerHTML = NAV.map(([sec, items]) => (sec ? `<div class="sec">${sec}</div>` : '') + items.map(([href, t, ic]) => {
-    const on = href === base || (href === '#/facturas' && base === '#/factura') || (href === '#/clientes' && base === '#/cliente') || (href === '#/proveedores' && base === '#/proveedor') || (href === '#/nominas' && base === '#/nomina');
+  $('#nav').innerHTML = NAV.map(([sec, items]) => [sec, items.filter(([href]) => canArea(ROUTE_AREA[href.slice(2)]))]).filter(([, items]) => items.length).map(([sec, items]) => (sec ? `<div class="sec">${sec}</div>` : '') + items.map(([href, t, ic]) => {
+    const on = href === base || (href === '#/proyectos' && base === '#/proyecto') || (href === '#/facturas' && base === '#/factura') || (href === '#/clientes' && base === '#/cliente') || (href === '#/proveedores' && base === '#/proveedor') || (href === '#/nominas' && base === '#/nomina');
     return `<a href="${href}" class="${on ? 'on' : ''}" onclick="document.getElementById('side').classList.remove('open')">${icon(ic)}${t}</a>`;
   }).join('') + (sec === 'Contabilidad' && Cos.list.length > 1 && !Practice.on ? `<a href="#/consolidado" class="${base === '#/consolidado' ? 'on' : ''}" onclick="document.getElementById('side').classList.remove('open')">${icon('building')}Todas las empresas</a>` : '')).join('') + (location.protocol === 'file:' ? `<a href="manual/index.html" target="_blank" rel="noopener">${icon('book')}Guía de uso</a>` : '');
 }
@@ -1027,12 +1053,13 @@ function render(){
   renderNav(); renderBrand(); renderCoSwitch(); updatePill(); Cos.touch();
   $('#practiceBar').innerHTML = (Practice.on ? '' : accessBar()) + (Practice.on ? `<div class="pbar">${icon('learn', 18)}<span><b>Modo práctica.</b> Estos datos son de mentira y no afectan tu negocio.</span><span class="spacer"></span>${Tut.active ? '' : `<button class="btn sm" onclick="go('#/aprende')">Lecciones</button>`}<button class="btn sm" onclick="Practice.exit()">Salir del modo práctica</button></div>` : '');
   const parts = (location.hash || '#/').slice(2).split('/');
-  const fn = VIEWS[parts[0] || 'inicio'] || VIEWS.inicio;
+  let fn = VIEWS[parts[0] || 'inicio'] || VIEWS.inicio;
+  if (!canArea(ROUTE_AREA[parts[0]]) || (parts[0] === 'ajustes' && parts[1] !== 'sync' && !canArea('ajustes')) || ((!parts[0] || parts[0] === 'inicio') && !canArea('reportes'))) fn = limitedView;
   $('#view').innerHTML = fn(...parts.slice(1)) || '';
   if (VIEWS._after) { const a = VIEWS._after; VIEWS._after = null; a(); }
   if (Tut.active) tutTick();
 }
-window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/factura/') && !location.hash.startsWith('#/cotizacion/')) { draftInv = null; UI.newInvCustomer = null; } closeNew(); render(); });
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/factura/') && !location.hash.startsWith('#/cotizacion/')) { draftInv = null; UI.newInvCustomer = null; UI.newInvProject = null; } closeNew(); render(); });
 function searchBox(key, ph){ return `<input class="search" placeholder="${esc(ph)}" value="${esc(UI.q[key]||'')}" oninput="UI.q['${key}']=this.value;clearTimeout(UI.t);UI.t=setTimeout(()=>{render();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)},200)">`; }
 const match = (key, ...vals) => { const q = (UI.q[key]||'').toLowerCase().trim(); return !q || vals.some(v => String(v||'').toLowerCase().includes(q)); };
 
@@ -1246,7 +1273,7 @@ let draftInv = null;
 VIEWS.factura = id => {
   const co = company();
   if (id === 'nueva') {
-    if (!draftInv || draftInv._saved || draftInv._kind !== 'invoices') { const d = today(); draftInv = { id:uid(), number:co.invoicePrefix + co.nextInvoice, customerId:UI.newInvCustomer || '', date:d, dueDate:addDays(d, co.terms), status:'draft', lines:[{ itemId:'', description:'', qty:1, price:0, taxCode:'G', accountId:ACC.SERV }], notes:'', _new:true, _kind:'invoices' }; }
+    if (!draftInv || draftInv._saved || draftInv._kind !== 'invoices') { const d = today(); draftInv = { id:uid(), number:co.invoicePrefix + co.nextInvoice, customerId:UI.newInvCustomer || '', projectId:UI.newInvProject || '', date:d, dueDate:addDays(d, co.terms), status:'draft', lines:[{ itemId:'', description:'', qty:1, price:0, taxCode:'G', accountId:ACC.SERV }], notes:'', _new:true, _kind:'invoices' }; }
   } else {
     const inv = get('invoices', id); if (!inv) return '<div class="empty">Factura no encontrada.</div>';
     if (!draftInv || draftInv.id !== id || draftInv._saved) { draftInv = JSON.parse(JSON.stringify(inv)); draftInv._kind = 'invoices'; }
@@ -1269,6 +1296,7 @@ VIEWS.factura = id => {
       ${field('number','Número', inv.number, 'text', locked ? 'disabled' : '')}
       ${field('date','Fecha', inv.date, 'date', locked ? 'disabled' : '')}
       ${field('dueDate','Vence', inv.dueDate, 'date', locked ? 'disabled' : '')}
+      ${projField(inv.projectId, locked ? 'disabled' : '')}
     </div>
     ${linesHtml(inv, locked)}
     <div class="row" style="align-items:flex-start;margin-top:16px">
@@ -1408,6 +1436,7 @@ VIEWS.cotizacion = id => {
       ${field('number','Número', q.number, 'text', locked ? 'disabled' : '')}
       ${field('date','Fecha', q.date, 'date', locked ? 'disabled' : '')}
       ${field('dueDate','Válida hasta', q.dueDate, 'date', locked ? 'disabled' : '')}
+      ${projField(q.projectId, locked ? 'disabled' : '')}
     </div>
     ${linesHtml(q, locked)}
     <div class="row" style="align-items:flex-start;margin-top:16px">
@@ -1435,7 +1464,7 @@ function saveQuote(status){
 function setQuote(id, status){ const q = get('quotes', id); put('quotes', Object.assign({}, q, { status })); draftInv = null; toast(status === 'accepted' ? 'Cotización aceptada' : 'Cotización rechazada'); render(); }
 function quoteToInvoice(id){
   const q = get('quotes', id); if (!q) return; const co = company(); const d = today();
-  draftInv = { id:uid(), number:co.invoicePrefix + co.nextInvoice, customerId:q.customerId, date:d, dueDate:addDays(d, co.terms), status:'draft', lines:JSON.parse(JSON.stringify(q.lines)).map(l => { delete l.cost; return l; }), notes:q.notes, fromQuote:q.id, _new:true, _kind:'invoices' };
+  draftInv = { id:uid(), number:co.invoicePrefix + co.nextInvoice, customerId:q.customerId, date:d, dueDate:addDays(d, co.terms), status:'draft', lines:JSON.parse(JSON.stringify(q.lines)).map(l => { delete l.cost; return l; }), notes:q.notes, projectId:q.projectId || '', fromQuote:q.id, _new:true, _kind:'invoices' };
   go('#/factura/nueva'); toast('Revisa la factura y pulsa Emitir');
 }
 
@@ -1532,6 +1561,7 @@ function editExpense(id, preset){
     ${field('amount','Monto total (con IVU)', e.amount, 'number', 'step="0.01" min="0.01" required')}
     ${selectField('paidFromAccountId','Pagado con', accOpts(['asset','liability']).filter(([i]) => ![ACC.AR, ACC.IVU].includes(i)), e.paidFromAccountId)}
     ${field('ref','Núm. recibo / cheque', e.ref)}
+    ${projField(e.projectId)}
   </div><div style="margin-top:12px">${field('memo','Nota', e.memo)}</div>
   <div class="muted" style="margin-top:10px;font-size:12.5px">¿Proveedor nuevo? <a href="javascript:void 0" onclick="closeModal();editContact('vendors',null,()=>editExpense(${id ? `'${id}'` : ''}))">Créalo aquí</a></div>`,
   data => { data.amount = r2(data.amount); put('expenses', Object.assign({}, e, data)); toast('Gasto guardado'); render(); },
@@ -1603,6 +1633,7 @@ function editCheck(id, preset){
     ${selectField('vendorId','Proveedor (opcional)', [['','— Ninguno —'], ...all('vendors').sort((a,b) => a.name.localeCompare(b.name)).map(v => [v.id, v.name])], c.vendorId, `onchange="const v=get('vendors',this.value);if(v)this.form.payee.value=v.name"`)}
     ${selectField('accountId','Categoría / cuenta', accOpts(), c.accountId)}
     ${isNew ? '' : selectField('status','Estado', Object.entries(CHK_STATUS), c.status)}
+    ${projField(c.projectId)}
   </div>
   <div class="muted" style="margin-top:10px;font-size:12.5px">Para pagar el IVU a Hacienda elige la cuenta "IVU por pagar"; para pagar la tarjeta, "Tarjeta de crédito".</div>`,
   data => {
@@ -2613,11 +2644,13 @@ VIEWS.banco = tab => {
 VIEWS.reportes = tab => {
   tab = tab || 'pyg'; setTitle('Reportes');
   const t = today(); UI.from = UI.from || t.slice(0,5) + '01-01'; UI.to = UI.to || t;
-  const tabs = [['pyg','Estado de resultados'],['balance','Balance general'],['cxc','Cuentas por cobrar'],['ivu','IVU'],['gastos','Gastos por categoría'],['nomina','Nómina y retenciones'],['inventario','Inventario']];
+  const tabs = [['pyg','Estado de resultados'],['balance','Balance general'],['cxc','Cuentas por cobrar'],['ivu','IVU'],['gastos','Gastos por categoría'],['nomina','Nómina y retenciones'],['inventario','Inventario'],['proyectos','Proyectos'],['presupuesto','Presupuesto vs. real']];
   const range = `<div class="row" style="margin-bottom:14px">${tab === 'balance' || tab === 'cxc' || tab === 'inventario' ? '' : `<label class="f">Desde<input type="date" value="${UI.from}" onchange="UI.from=this.value;render()"></label>`}<label class="f">${tab === 'balance' || tab === 'cxc' || tab === 'inventario' ? 'Al' : 'Hasta'}<input type="date" value="${UI.to}" onchange="UI.to=this.value;render()"></label>
     <div class="row" style="align-self:flex-end">${[['Este mes', t.slice(0,8)+'01', t],['Este año', t.slice(0,5)+'01-01', t],['Año pasado', (+t.slice(0,4)-1)+'-01-01', (+t.slice(0,4)-1)+'-12-31']].map(([l,a,b]) => `<button class="btn sm" onclick="UI.from='${a}';UI.to='${b}';render()">${l}</button>`).join('')}<button class="btn sm" onclick="exportCsv('${tab}')">Exportar CSV</button><button class="btn sm" onclick="printReport()">Imprimir</button></div></div>`;
   let body = '';
-  if (tab === 'inventario') {
+  if (tab === 'proyectos') body = projectReportHtml(UI.from, UI.to);
+  else if (tab === 'presupuesto') body = budgetReportHtml(UI.from, UI.to);
+  else if (tab === 'inventario') {
     const st = stockMap(); const rows = all('items').filter(tracked).sort((a,b) => a.name.localeCompare(b.name)).map(it => ({ it, q:st[it.id], v:r2(st[it.id] * (Number(it.cost) || 0)) }));
     const tot = r2(rows.reduce((s, x) => s + x.v, 0));
     body = rows.length ? `<table class="rep"><tr class="h"><td>Producto</td><td class="num">En existencia</td><td class="num">Costo promedio</td><td class="num">Valor</td><td class="num">Reordenar en</td></tr>${rows.map(x => `<tr><td>${esc(x.it.name)}${x.it.reorder !== '' && x.it.reorder !== undefined && x.q <= Number(x.it.reorder) ? ' <span class="pill p-bad">Reordenar</span>' : ''}</td><td class="num">${qtyFmt(x.q)}</td><td class="num">${fmt(x.it.cost)}</td><td class="num">${fmt(x.v)}</td><td class="num">${x.it.reorder === '' || x.it.reorder === undefined ? '—' : qtyFmt(x.it.reorder)}</td></tr>`).join('')}<tr class="t"><td>Valor total del inventario</td><td></td><td></td><td class="num">${fmt(tot)}</td><td></td></tr></table><p class="muted" style="font-size:12.5px">Cantidades de hoy. El valor usa el costo promedio de cada producto y debe cuadrar con la cuenta Inventario del balance general.</p>` : `<div class="empty">Todavía no llevas inventario. En Productos y servicios, abre un producto y marca "Llevar inventario de este producto".</div>`;
@@ -2836,9 +2869,9 @@ async function loadMembers(){
   try {
     const rows = await Sync.http('/rest/v1/rpc/list_members', { method:'POST', body:JSON.stringify({ p_org:db.sync.orgId }) });
     UI.seats = rows.filter(r => r.role !== 'contador').length;
-    const me = rows.find(r => r.user_id === db.sync.session?.user_id); if (me && me.role !== db.sync.role) { db.sync.role = me.role; persist(); }
+    const me = rows.find(r => r.user_id === db.sync.session?.user_id); if (me && (me.role !== db.sync.role || JSON.stringify(me.permisos || null) !== JSON.stringify(db.sync.permisos || null))) { db.sync.role = me.role; db.sync.permisos = me.permisos || null; persist(); renderNav(); }
     const admin = ['owner','admin'].includes(db.sync.role);
-    el.innerHTML = `<table class="rep"><tr><th>Email</th><th>Rol</th><th></th></tr>${rows.map(r => `<tr><td>${esc(r.email)}${r.user_id === db.sync.session?.user_id ? ' <span class="pill p-mute">Tú</span>' : ''}</td><td>${esc(roleName(r.role))}</td><td class="num">${admin && r.user_id !== db.sync.session?.user_id ? `<button class="btn sm danger" onclick="ask('¿Quitar a ${esc(r.email)} de esta empresa?',()=>removeMember('${r.user_id}'))">Quitar</button>` : ''}</td></tr>`).join('')}</table>`;
+    el.innerHTML = `<table class="rep"><tr><th>Email</th><th>Rol</th><th>Puede ver</th><th></th></tr>${rows.map(r => `<tr><td>${esc(r.email)}${r.user_id === db.sync.session?.user_id ? ' <span class="pill p-mute">Tú</span>' : ''}</td><td>${esc(roleName(r.role))}</td><td style="font-size:12.5px">${esc(permSummary(r))}</td><td class="num">${admin && r.role === 'usuario' ? `<button class="btn sm" onclick="editPerms('${r.user_id}','${esc(r.email)}','${(r.permisos || []).join(',')}${r.permisos ? '' : ''}')">${icon('lock', 14)} Permisos</button> ` : ''}${admin && r.user_id !== db.sync.session?.user_id ? `<button class="btn sm danger" onclick="ask('¿Quitar a ${esc(r.email)} de esta empresa?',()=>removeMember('${r.user_id}'))">Quitar</button>` : ''}</td></tr>`).join('')}</table>`;
   } catch(e) { el.innerHTML = `<p class="muted">No se pudo cargar la lista de usuarios (${esc(e.message)}). Si tu servidor es de una versión anterior, vuelve a correr el archivo schema.sql.</p>`; }
 }
 async function inviteMember(f){
@@ -2899,6 +2932,13 @@ function loadDemo(){
     run.lines[0].otHours = ot0; run.lines[2].otHours = ot2;
     put('payruns', Object.assign(PC.computeRun(run, all('employees'), all('payruns'), company()), st === 'approved' ? { status:'approved', approvedAt:nowIso() } : {}));
   });
+  // Proyectos y presupuesto de ejemplo
+  const pj1 = put('projects', { id:uid(), name:'Sitio web Clínica Dental', customerId:cust[2].id, status:'activo', startDate:d(125), budgetInc:3500, budgetCost:900, notes:'Sitio nuevo con citas en línea.' });
+  const pj2 = put('projects', { id:uid(), name:'Automatización Café del Pueblo', customerId:cust[3].id, status:'terminado', startDate:d(100), budgetInc:1200, budgetCost:300, notes:'' });
+  all('invoices').forEach(inv => { const pj = inv.customerId === cust[2].id ? pj1 : inv.customerId === cust[3].id && inv.date <= d(90) ? pj2 : null; if (pj) put('invoices', Object.assign({}, inv, { projectId:pj.id })); });
+  put('expenses', { id:uid(), vendorId:vend[2].id, date:d(115), accountId:'a6400', amount:380, paidFromAccountId:ACC.CARD, ref:'', memo:'Fotos y plantilla', projectId:pj1.id });
+  put('expenses', { id:uid(), vendorId:vend[3].id, date:d(92), accountId:'a6300', amount:210, paidFromAccountId:ACC.BANK, ref:'', memo:'Licencia de software', projectId:pj2.id });
+  { const y = t.slice(0,4); const A = monthlyActual(y); const am = {}; const f = [1.1, 0.92, 1.05, 0.95]; Object.entries(A).forEach(([acc, arr], k) => { am[acc] = arr.map(v => v ? Math.round(v * f[k % 4] / 10) * 10 : ''); }); put('budgets', { id:'bud-' + y, year:y, amounts:am }); }
   put('settings', Object.assign({}, company(), { nextInvoice:n, nextCheck:cn, nextPayrun:pn }));
   toast('Datos de ejemplo cargados'); go('#/'); render();
 }
@@ -2954,6 +2994,169 @@ const Reg = {
     };
   },
 };
+/* =========================================================
+   Proyectos: cuánto ganas en cada trabajo
+   Las facturas, gastos, cheques y asientos se pueden marcar con un proyecto.
+   ========================================================= */
+const PROJ_STATUS = { activo:'Activo', terminado:'Terminado', pausa:'En pausa' };
+const projOpts = (cur) => [['','— Sin proyecto —'], ...all('projects').filter(p => p.status !== 'terminado' || p.id === cur).sort((a,b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name])];
+const projField = (cur, extra = '') => all('projects').length ? selectField('projectId','Proyecto', projOpts(cur), cur || '', extra) : '';
+function projectStats(from, to){
+  const S = {}; const typ = {}; all('accounts').forEach(a => typ[a.id] = a.type);
+  postings().forEach(p => {
+    if (!p.proj) return; if (from && p.date < from) return; if (to && p.date > to) return;
+    const s = S[p.proj] = S[p.proj] || { inc:0, cost:0, docs:new Set() };
+    if (typ[p.accountId] === 'income') s.inc += p.credit - p.debit;
+    else if (typ[p.accountId] === 'expense') s.cost += p.debit - p.credit;
+    else return;
+    s.docs.add(p.src + ':' + p.ref);
+  });
+  Object.values(S).forEach(s => { s.inc = r2(s.inc); s.cost = r2(s.cost); s.net = r2(s.inc - s.cost); s.margin = s.inc ? Math.round(s.net / s.inc * 100) : null; });
+  return S;
+}
+const marginPill = m => m === null ? '<span class="muted">—</span>' : `<span class="pill ${m >= 30 ? 'p-ok' : m >= 0 ? 'p-warn' : 'p-bad'}">${m}%</span>`;
+VIEWS.proyectos = () => {
+  setTitle('Proyectos');
+  const S = projectStats(); const list = all('projects').filter(p => match('proj', p.name, nameOf('customers', p.customerId))).sort((a,b) => (a.status === 'terminado') - (b.status === 'terminado') || (b.startDate || '').localeCompare(a.startDate || ''));
+  const act = list.filter(p => p.status !== 'terminado'); const tot = k => r2(act.reduce((t, p) => t + (S[p.id]?.[k] || 0), 0));
+  return `<div class="grid kpis" style="margin-bottom:16px">
+      <div class="card kpi"><div class="lbl">Proyectos activos</div><div class="val">${act.length}</div></div>
+      <div class="card kpi"><div class="lbl">Ingresos (activos)</div><div class="val">${fmt(tot('inc'))}</div></div>
+      <div class="card kpi"><div class="lbl">Costos (activos)</div><div class="val">${fmt(tot('cost'))}</div></div>
+      <div class="card kpi"><div class="lbl">Ganancia (activos)</div><div class="val" style="color:${tot('net') >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmt(tot('net'))}</div></div></div>
+    <div class="row" style="margin-bottom:14px">${searchBox('proj','Buscar proyecto o cliente…')}<span class="spacer"></span><button class="btn pri" onclick="editProject()">+ Nuevo proyecto</button></div>
+    <div class="tbl">${list.length ? `<table><tr><th>Proyecto</th><th class="hide-m">Cliente</th><th>Estado</th><th class="num">Ingresos</th><th class="num">Costos</th><th class="num">Ganancia</th><th class="num">Margen</th></tr>
+    ${list.map(p => { const st = S[p.id] || { inc:0, cost:0, net:0, margin:null };
+      return `<tr class="click" onclick="go('#/proyecto/${p.id}')"><td><b>${esc(p.name)}</b>${p.budgetInc ? `<div class="muted" style="font-size:12px">Presupuesto ${fmt(p.budgetInc)}</div>` : ''}</td><td class="hide-m">${esc(nameOf('customers', p.customerId) || '—')}</td><td><span class="pill ${p.status === 'terminado' ? 'p-mute' : p.status === 'pausa' ? 'p-warn' : 'p-brand'}">${PROJ_STATUS[p.status] || 'Activo'}</span></td><td class="num">${fmt(st.inc)}</td><td class="num">${fmt(st.cost)}</td><td class="num" style="color:${st.net >= 0 ? 'var(--ok)' : 'var(--bad)'};font-weight:600">${fmt(st.net)}</td><td class="num">${marginPill(st.margin)}</td></tr>`; }).join('')}</table>`
+    : `<div class="empty">Crea un proyecto para cada trabajo grande (una remodelación, un evento, un contrato) y marca con él sus facturas y gastos. Aquí vas a ver cuánto ganaste en cada uno.</div>`}</div>`;
+};
+VIEWS.proyecto = id => {
+  const p = get('projects', id); if (!p) return '<div class="empty">Proyecto no encontrado.</div>';
+  setTitle('Proyecto: ' + p.name);
+  const st = projectStats()[id] || { inc:0, cost:0, net:0, margin:null };
+  const docs = []; const seen = new Set();
+  postings().forEach(x => { if (x.proj !== id) return; const k = x.src + ':' + x.ref; if (seen.has(k)) return; seen.add(k); docs.push(x); });
+  const link = x => ({ invoice:`#/factura/${x.ref}`, expense:null, check:null, journal:`#/diario` })[x.src];
+  const onclick = x => x.src === 'expense' ? `editExpense('${x.ref}')` : x.src === 'check' ? `editCheck('${x.ref}')` : `go('${link(x) || '#/'}')`;
+  const amt = x => { const typ = {}; all('accounts').forEach(a => typ[a.id] = a.type); let inc = 0, cost = 0; postings().filter(y => y.src === x.src && y.ref === x.ref).forEach(y => { if (typ[y.accountId] === 'income') inc += y.credit - y.debit; if (typ[y.accountId] === 'expense') cost += y.debit - y.credit; }); return { inc:r2(inc), cost:r2(cost) }; };
+  const bar = (v, max, color) => `<div style="height:10px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100, max ? v / max * 100 : 0)}%;background:${color}"></i></div>`;
+  return `<div class="row" style="margin-bottom:14px"><a href="#/proyectos">← Proyectos</a><span class="spacer"></span><button class="btn" onclick="draftInv=null;UI.newInvProject='${id}';UI.newInvCustomer='${p.customerId || ''}';go('#/factura/nueva')">+ Factura del proyecto</button><button class="btn" onclick="editExpense(null,{projectId:'${id}'})">+ Gasto del proyecto</button><button class="btn pri" onclick="editProject('${id}')">Editar</button></div>
+    <div class="grid kpis" style="margin-bottom:16px">
+      <div class="card kpi"><div class="lbl">Ingresos</div><div class="val">${fmt(st.inc)}</div>${p.budgetInc ? `<div class="sub">de ${fmt(p.budgetInc)} presupuestados</div>${bar(st.inc, p.budgetInc, 'var(--brand)')}` : ''}</div>
+      <div class="card kpi"><div class="lbl">Costos</div><div class="val">${fmt(st.cost)}</div>${p.budgetCost ? `<div class="sub">de ${fmt(p.budgetCost)} presupuestados</div>${bar(st.cost, p.budgetCost, st.cost > p.budgetCost ? 'var(--bad)' : 'var(--warn,#d97706)')}` : ''}</div>
+      <div class="card kpi"><div class="lbl">Ganancia</div><div class="val" style="color:${st.net >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmt(st.net)}</div>${p.budgetInc || p.budgetCost ? `<div class="sub">Presupuestada: ${fmt(r2((p.budgetInc || 0) - (p.budgetCost || 0)))}</div>` : ''}</div>
+      <div class="card kpi"><div class="lbl">Margen</div><div class="val">${st.margin === null ? '—' : st.margin + '%'}</div><div class="sub">${esc(nameOf('customers', p.customerId) || 'Sin cliente')} · ${PROJ_STATUS[p.status] || 'Activo'}</div></div></div>
+    ${p.notes ? `<div class="card" style="margin-bottom:16px"><b>Notas</b><p style="margin:6px 0 0;white-space:pre-wrap">${esc(p.notes)}</p></div>` : ''}
+    <div class="tbl">${docs.length ? `<table><tr><th>Fecha</th><th>Documento</th><th class="num">Ingreso</th><th class="num">Costo</th></tr>${docs.map(x => { const a = amt(x); return `<tr class="click" onclick="${onclick(x)}"><td>${fdate(x.date)}</td><td>${esc(x.memo)}</td><td class="num">${a.inc ? fmt(a.inc) : ''}</td><td class="num">${a.cost ? fmt(a.cost) : ''}</td></tr>`; }).join('')}</table>`
+      : '<div class="empty">Todavía no hay facturas ni gastos en este proyecto. Escoge este proyecto en el campo <b>Proyecto</b> al hacer una factura, un gasto o un cheque.</div>'}</div>`;
+};
+function editProject(id){
+  const p = id ? get('projects', id) : { id:uid(), name:'', customerId:'', status:'activo', startDate:today(), budgetInc:'', budgetCost:'', notes:'' };
+  openModal(id ? 'Editar proyecto' : 'Nuevo proyecto', `<div class="fgrid">
+    ${field('name','Nombre del proyecto', p.name, 'text', 'required maxlength="80" placeholder="Ej.: Remodelación Café del Pueblo"')}
+    ${selectField('customerId','Cliente (opcional)', [['','— Ninguno —'], ...all('customers').sort((a,b) => a.name.localeCompare(b.name)).map(c => [c.id, c.name])], p.customerId)}
+    ${selectField('status','Estado', Object.entries(PROJ_STATUS), p.status)}
+    ${field('startDate','Empezó', p.startDate, 'date')}
+    ${field('budgetInc','Presupuesto de ingresos (opcional)', p.budgetInc, 'number', 'step="0.01" min="0" placeholder="Lo que vas a cobrar"')}
+    ${field('budgetCost','Presupuesto de costos (opcional)', p.budgetCost, 'number', 'step="0.01" min="0" placeholder="Lo que esperas gastar"')}
+  </div><div style="margin-top:12px"><label class="f">Notas<textarea name="notes" rows="3">${esc(p.notes || '')}</textarea></label></div>`,
+  data => { data.budgetInc = data.budgetInc === '' ? '' : r2(data.budgetInc); data.budgetCost = data.budgetCost === '' ? '' : r2(data.budgetCost); const rec = put('projects', Object.assign({}, p, data)); toast('Proyecto guardado'); if (!id) go('#/proyecto/' + rec.id); else render(); },
+  'Guardar', id ? `<button type="button" class="btn danger" onclick="ask('¿Eliminar el proyecto? Las facturas y gastos se quedan, solo pierden la marca del proyecto.',()=>{del('projects','${p.id}');closeModal();go('#/proyectos')})\">Eliminar</button>` : '');
+}
+
+/* =========================================================
+   Presupuestos: lo que planeas vender y gastar cada mes, contra lo real
+   ========================================================= */
+const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const budgetOf = y => get('budgets', 'bud-' + y);
+function budgetAccounts(){ return all('accounts').filter(a => a.type === 'income' || a.type === 'expense').sort((a,b) => a.type.localeCompare(b.type) * -1 || a.code.localeCompare(b.code)); }
+function monthlyActual(year){
+  const typ = {}; all('accounts').forEach(a => typ[a.id] = a.type); const A = {};
+  postings().forEach(p => { if (p.date.slice(0,4) !== String(year)) return; const t = typ[p.accountId]; if (t !== 'income' && t !== 'expense') return;
+    const m = +p.date.slice(5,7) - 1; const v = t === 'income' ? p.credit - p.debit : p.debit - p.credit; (A[p.accountId] = A[p.accountId] || Array(12).fill(0))[m] += v; });
+  Object.values(A).forEach(a => a.forEach((v, i) => a[i] = r2(v)));
+  return A;
+}
+VIEWS.presupuestos = () => {
+  setTitle('Presupuestos');
+  const y = UI.budYear = UI.budYear || today().slice(0,4); const b = budgetOf(y); const am = b?.amounts || {};
+  const accs = budgetAccounts(); const sum = arr => r2((arr || []).reduce((t, v) => t + (Number(v) || 0), 0));
+  const totBy = type => Array.from({ length:12 }, (_, m) => r2(accs.filter(a => a.type === type).reduce((t, a) => t + (Number(am[a.id]?.[m]) || 0), 0)));
+  const ti = totBy('income'), te = totBy('expense');
+  const rows = type => accs.filter(a => a.type === type).map(a => `<tr><td style="white-space:nowrap"><b>${esc(a.name)}</b><div style="margin-top:2px"><a href="javascript:void 0" style="font-size:11.5px" onclick="budFill('${a.id}')">Mismo monto todo el año</a></div></td>${MONTHS.map((_, m) => `<td><input class="budin" type="number" step="0.01" min="0" data-a="${a.id}" data-m="${m}" value="${am[a.id]?.[m] || ''}" style="width:84px;text-align:right;padding:6px"></td>`).join('')}<td class="num"><b>${fmt(sum(am[a.id]))}</b></td></tr>`).join('');
+  VIEWS._after = () => document.querySelectorAll('.budin').forEach(el => el.addEventListener('change', () => budSet(el.dataset.a, +el.dataset.m, el.value)));
+  return `<div class="card" style="margin-bottom:16px;background:var(--brand-soft);border-color:#c9d8ff"><b>Planifica tu año.</b> Escribe cuánto esperas vender y gastar cada mes en cada cuenta. Después, en <a href="#/reportes/presupuesto">Reportes → Presupuesto vs. real</a>, ves dónde vas bien y dónde te estás pasando.</div>
+    <div class="row" style="margin-bottom:14px"><label class="f">Año<select onchange="UI.budYear=this.value;render()">${[+y - 1, +y, +y + 1].map(v => `<option ${String(v) === y ? 'selected' : ''}>${v}</option>`).join('')}</select></label><span class="spacer"></span>
+      <button class="btn" onclick="budFromLastYear()">Llenar con lo real del año pasado</button><a class="btn pri" href="#/reportes/presupuesto">Ver presupuesto vs. real</a></div>
+    <div class="tbl" style="overflow-x:auto"><table style="min-width:1300px"><tr><th>Cuenta</th>${MONTHS.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Total ${y}</th></tr>
+      <tr><td colspan="14" style="background:var(--brand-soft);font-weight:700">Ingresos</td></tr>${rows('income')}
+      <tr><td><b>Total ingresos</b></td>${ti.map(v => `<td class="num">${fmt(v)}</td>`).join('')}<td class="num"><b>${fmt(sum(ti))}</b></td></tr>
+      <tr><td colspan="14" style="background:var(--brand-soft);font-weight:700">Gastos</td></tr>${rows('expense')}
+      <tr><td><b>Total gastos</b></td>${te.map(v => `<td class="num">${fmt(v)}</td>`).join('')}<td class="num"><b>${fmt(sum(te))}</b></td></tr>
+      <tr><td><b>Ganancia planificada</b></td>${ti.map((v, i) => `<td class="num" style="color:${v - te[i] >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmt(r2(v - te[i]))}</td>`).join('')}<td class="num"><b>${fmt(r2(sum(ti) - sum(te)))}</b></td></tr></table></div>`;
+};
+function budSave(fn){ const y = UI.budYear; const b = budgetOf(y) || { id:'bud-' + y, year:y, amounts:{} }; const nb = JSON.parse(JSON.stringify(b)); fn(nb.amounts); put('budgets', nb); }
+function budSet(acc, m, v){ budSave(am => { am[acc] = am[acc] || Array(12).fill(''); am[acc][m] = v === '' ? '' : r2(v); }); render(); }
+function budFill(acc){
+  const cur = budgetOf(UI.budYear)?.amounts?.[acc]?.find(v => v !== '' && v !== undefined) || '';
+  openModal('Mismo monto todo el año', `<p style="margin-top:0">${esc(acct(acc)?.name)}: escribe el monto de <b>cada mes</b> y se copia a los 12 meses.</p>${field('v','Monto mensual', cur, 'number', 'step="0.01" min="0" required')}`,
+    d => { budSave(am => { am[acc] = Array(12).fill(r2(d.v)); }); toast('Listo'); render(); }, 'Copiar a los 12 meses');
+}
+function budFromLastYear(){
+  const y = +UI.budYear; const A = monthlyActual(y - 1);
+  if (!Object.keys(A).length) return toast('No hay movimientos en ' + (y - 1) + ' para copiar.');
+  openModal('Llenar con el año pasado', `<p style="margin-top:0">Copia lo que vendiste y gastaste en ${y - 1}, mes por mes, como presupuesto de ${y}. Puedes subirlo o bajarlo un porciento.</p>${field('pct','Ajuste (%)', '0', 'number', 'step="1"')}<p class="muted" style="font-size:12.5px">Ej.: 10 para planificar 10% más. Reemplaza lo que ya hayas escrito.</p>`,
+    d => { const f = 1 + (Number(d.pct) || 0) / 100; budSave(am => { Object.keys(am).forEach(k => delete am[k]); Object.entries(A).forEach(([acc, arr]) => { am[acc] = arr.map(v => v ? r2(v * f) : ''); }); }); toast('Presupuesto llenado'); render(); }, 'Llenar');
+}
+function budgetReport(from, to){
+  const accs = budgetAccounts(); const bal = balances(from, to); const rows = [];
+  const months = []; for (let d = from.slice(0,7); d <= to.slice(0,7); d = addMonthsYM(d, 1)) months.push(d);
+  accs.forEach(a => { let bud = 0; months.forEach(ym => { const b = budgetOf(ym.slice(0,4)); bud += Number(b?.amounts?.[a.id]?.[+ym.slice(5,7) - 1]) || 0; }); bud = r2(bud); const real = r2(bal[a.id] || 0); if (bud || real) rows.push({ a, bud, real }); });
+  return rows;
+}
+const addMonthsYM = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0,7); };
+function budgetReportHtml(from, to){
+  const rows = budgetReport(from, to);
+  if (!rows.some(r => r.bud)) return `<div class="empty">Todavía no tienes presupuesto para estas fechas. <a href="#/presupuestos">Haz tu presupuesto</a> y vuelve aquí.</div>`;
+  const line = r => { const diff = r2(r.real - r.bud); const good = r.a.type === 'income' ? diff >= 0 : diff <= 0; const pct = r.bud ? Math.round(r.real / r.bud * 100) : null;
+    return `<tr class="ind"><td>${esc(r.a.name)}</td><td class="num">${fmt(r.bud)}</td><td class="num">${fmt(r.real)}</td><td class="num" style="color:${good ? 'var(--ok)' : 'var(--bad)'}">${diff > 0 ? '+' : ''}${fmt(diff)}</td><td style="width:22%">${pct === null ? '' : `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100, pct)}%;background:${good ? 'var(--ok)' : 'var(--bad)'}"></i></div><span class="muted" style="font-size:12px;min-width:38px;text-align:right">${pct}%</span></div>`}</td></tr>`; };
+  const tot = type => rows.filter(r => r.a.type === type).reduce((t, r) => ({ bud:r2(t.bud + r.bud), real:r2(t.real + r.real) }), { bud:0, real:0 });
+  const I = tot('income'), E = tot('expense');
+  return `<table class="rep"><tr class="h"><td>Cuenta</td><td class="num">Presupuesto</td><td class="num">Real</td><td class="num">Diferencia</td><td>Usado</td></tr>
+    <tr class="h"><td colspan="5">Ingresos</td></tr>${rows.filter(r => r.a.type === 'income').map(line).join('')}<tr class="t"><td>Total ingresos</td><td class="num">${fmt(I.bud)}</td><td class="num">${fmt(I.real)}</td><td class="num">${fmt(r2(I.real - I.bud))}</td><td></td></tr>
+    <tr class="h"><td colspan="5">Gastos</td></tr>${rows.filter(r => r.a.type === 'expense').map(line).join('')}<tr class="t"><td>Total gastos</td><td class="num">${fmt(E.bud)}</td><td class="num">${fmt(E.real)}</td><td class="num">${fmt(r2(E.real - E.bud))}</td><td></td></tr>
+    <tr class="t"><td style="font-size:16px">Ganancia</td><td class="num">${fmt(r2(I.bud - E.bud))}</td><td class="num" style="font-size:16px;color:${I.real - E.real >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmt(r2(I.real - E.real))}</td><td class="num">${fmt(r2((I.real - E.real) - (I.bud - E.bud)))}</td><td></td></tr></table>
+    <p class="muted" style="font-size:12.5px">El presupuesto cuenta meses completos. En verde: vendiste más o gastaste menos de lo planificado. En rojo: lo contrario.</p>`;
+}
+function projectReportHtml(from, to){
+  const S = projectStats(from, to); const list = all('projects').filter(p => S[p.id]).sort((a,b) => (S[b.id].net) - (S[a.id].net));
+  if (!list.length) return `<div class="empty">No hay facturas ni gastos marcados con un proyecto en estas fechas. <a href="#/proyectos">Ver proyectos</a></div>`;
+  const T = list.reduce((t, p) => ({ inc:t.inc + S[p.id].inc, cost:t.cost + S[p.id].cost }), { inc:0, cost:0 });
+  return `<table class="rep"><tr class="h"><td>Proyecto</td><td class="num">Ingresos</td><td class="num">Costos</td><td class="num">Ganancia</td><td class="num">Margen</td></tr>
+    ${list.map(p => `<tr class="ind"><td><a href="#/proyecto/${p.id}">${esc(p.name)}</a>${p.customerId ? ` <span class="muted">· ${esc(nameOf('customers', p.customerId))}</span>` : ''}</td><td class="num">${fmt(S[p.id].inc)}</td><td class="num">${fmt(S[p.id].cost)}</td><td class="num" style="color:${S[p.id].net >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmt(S[p.id].net)}</td><td class="num">${marginPill(S[p.id].margin)}</td></tr>`).join('')}
+    <tr class="t"><td>Total</td><td class="num">${fmt(r2(T.inc))}</td><td class="num">${fmt(r2(T.cost))}</td><td class="num">${fmt(r2(T.inc - T.cost))}</td><td></td></tr></table>`;
+}
+
+/* =========================================================
+   Permisos: pantalla para usuarios con áreas limitadas, y el editor del dueño
+   ========================================================= */
+function limitedView(){
+  setTitle('Inicio');
+  const p = myPerms() || []; const links = NAV.flatMap(([, items]) => items).filter(([href]) => ROUTE_AREA[href.slice(2)] && canArea(ROUTE_AREA[href.slice(2)]));
+  return `<div class="card" style="max-width:760px"><h3>${icon('lock', 18)} Hola${db.sync?.session?.email ? ', ' + esc(db.sync.session.email) : ''}</h3>
+    <p>Tu usuario en <b>${esc(db.sync?.orgName || company().name)}</b> tiene acceso a: <b>${p.map(a => (AREAS.find(x => x[0] === a) || [a, a])[1]).join(', ') || 'ninguna sección'}</b>. Si necesitas ver otra parte, pídeselo al dueño de la empresa.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${links.map(([href, t, ic]) => `<a class="btn" href="${href}">${icon(ic, 16)} ${t}</a>`).join('')}</div></div>`;
+}
+const permSummary = r => r.role !== 'usuario' ? (r.role === 'lectura' ? 'Ver todo, sin cambiar' : 'Todo') : (!r.permisos ? 'Todo' : r.permisos.length ? r.permisos.map(a => (AREAS.find(x => x[0] === a) || [a, a])[1]).join(', ') : 'Nada');
+function editPerms(uidv, email, cur){
+  const sel = cur ? cur.split(',').filter(Boolean) : AREAS.map(a => a[0]);
+  openModal('Permisos de ' + email, `<p style="margin-top:0">Escoge qué puede ver y hacer esta persona. Lo que no marques no le sale en el menú, y el servidor tampoco se lo deja ver ni cambiar.</p>
+    <div style="display:grid;gap:8px">${AREAS.map(([k, t, d]) => `<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer"><input type="checkbox" name="a_${k}" ${sel.includes(k) ? 'checked' : ''} style="width:auto;margin-top:3px"><span><b>${t}</b><br><span class="muted" style="font-size:12.5px">${d}</span></span></label>`).join('')}</div>`,
+    (d) => { const list = AREAS.map(a => a[0]).filter(k => d['a_' + k]); const all7 = list.length === AREAS.length;
+      Sync.http('/rest/v1/rpc/set_member_permisos', { method:'POST', body:JSON.stringify({ p_org:db.sync.orgId, p_user:uidv, p_permisos:all7 ? null : list }) }).then(() => { toast('Permisos guardados'); loadMembers(); }, e => toast(e.message)); },
+    'Guardar permisos');
+}
+
 /* =========================================================
    Recorrido de bienvenida: la primera vez enseña dónde está cada cosa, con un resaltado.
    Se puede repetir desde "Aprende a usarlo".

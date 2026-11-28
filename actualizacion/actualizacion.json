@@ -1,9 +1,9 @@
 {
-  "version": "1.6.3",
+  "version": "1.7.0",
   "electron": "33.4.11",
   "fecha": "2026-11-28",
-  "notas": "Conectar la nube ahora solo pide email y contraseña.",
-  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.6.3.asar",
-  "sha256": "ab7814aefe66309bff7d31afbf4381e35fd55c27d41c57729b40bab7144d83b5",
-  "sig": "MEUCIQCVVO9o+KjJoEpn6PfeABuGrWb50RDQX94u8ArkLybBjAIgNNipB9Q0B172P1J7fdismEOBC9BXMYB2/0dapggslRE="
+  "notas": "Nuevo: Proyectos (ganancia por trabajo), Presupuestos con reporte de presupuesto vs. real, y permisos a la medida por usuario.",
+  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.7.0.asar",
+  "sha256": "428c3a722b3868e478f30e60536bbee5991b63b944b03508051f9a487f5d4bff",
+  "sig": "MEUCIHuBh4D+/ygMowfVODjDZMlUqma92PCL6aIgeMch86SCAiEAqZ+iBaEPKLU0vqvkT8kmrQRcqKaul3qXZcTJvlX7s7A="
 }

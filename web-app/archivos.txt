@@ -23,6 +23,8 @@ manual/nomina.jpg
 manual/nominas.jpg
 manual/nuevo.jpg
 manual/pago.jpg
+manual/presupuesto.jpg
+manual/proyecto.jpg
 manual/recorrido.jpg
 manual/recurrentes.jpg
 manual/reportes.jpg
