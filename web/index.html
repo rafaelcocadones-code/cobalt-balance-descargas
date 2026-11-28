@@ -101,7 +101,7 @@ nav .wrap{display:flex;align-items:center;gap:22px;padding:12px max(5vw,18px);ma
 .tag{position:absolute;top:-12px;left:22px;background:var(--co);color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:3px 12px}
 .plan h3{margin-bottom:2px}.plan .who{color:var(--mute);font-size:14px;margin-bottom:16px;min-height:44px}
 .price b{font-size:44px;font-weight:800;line-height:1}.price span{color:var(--mute);font-size:15px;margin-left:4px}
-.extra{font-size:14px;color:var(--mute);min-height:42px;margin:6px 0 12px}
+.extra{font-size:14px;color:var(--mute);min-height:62px;margin:6px 0 12px}
 .save{display:inline-block;align-self:flex-start;background:var(--lime);color:#0b1430;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;margin-bottom:16px;white-space:nowrap}
 .plan ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px;font-size:15px;flex:1}
 .plan li::before{content:"✓";color:var(--co);font-weight:700;margin-right:8px}
@@ -155,7 +155,7 @@ footer a{text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#
     <h1>Tus libros, cuadrados. Con o sin internet.</h1>
     <p class="lead">Facturas con IVU estatal y municipal, nómina con las retenciones de Puerto Rico, cheques, banco y reportes. En tu computadora, en español, y por mucho menos de lo que pagas por QuickBooks.</p>
     <div class="cta"><a class="btn b-lime" href="#descargar">Probar 30 días gratis</a><a class="btn b-ghost" href="#precios">Ver precios</a></div>
-    <p class="small">Windows y Mac · Sin tarjeta para la prueba · Desde $299 al año, o tuyo para siempre</p>
+    <p class="small">Windows y Mac · Sin tarjeta para la prueba · Desde $29.90 al mes, sin contrato</p>
   </div>
   <div class="shot">
     <div class="win"><img src="img/inicio.webp" width="1600" height="1000" alt="Pantalla de inicio de Cobalt Balance con ingresos, gastos, ganancia neta, cuentas por cobrar e IVU por pagar"></div>
@@ -191,8 +191,8 @@ footer a{text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#
   <h2>Precios claros. Sin subidas sorpresa.</h2>
   <p class="lead">Escoge cómo pagar. Todos los paquetes traen la contabilidad completa; cambian los usuarios, los empleados y las funciones avanzadas.</p>
   <div class="seg" role="group" aria-label="Forma de pago" id="seg">
-    <button type="button" data-m="anual" aria-pressed="true">Anual</button>
-    <button type="button" data-m="mensual" aria-pressed="false">Mensual</button>
+    <button type="button" data-m="mensual" aria-pressed="true">Mensual</button>
+    <button type="button" data-m="anual" aria-pressed="false">Anual · 2 meses gratis</button>
     <button type="button" data-m="perm" aria-pressed="false">Permanente</button>
   </div>
   <p class="note" id="note"></p>
@@ -231,7 +231,7 @@ footer a{text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#
 
 <section class="band end"><div class="wrap">
   <h2>Cuadra tus libros este mes.</h2>
-  <p class="lead">30 días gratis, con todo. Si te convence, desde $299 al año.</p>
+  <p class="lead">30 días gratis, con todo. Si te convence, desde $29.90 al mes.</p>
   <div class="cta"><a class="btn b-lime" href="https://github.com/rafaelcocadones-code/cobalt-balance-descargas">Probar gratis</a><a class="btn b-ghost" href="#precios">Ver precios</a></div>
 </div></section>
 
@@ -315,7 +315,7 @@ const faq = [
   ['¿Dónde se guardan mis datos?','En tu computadora, con un respaldo automático cada día. Si activas la nube, también se guardan en un servidor seguro para usarlos desde otras máquinas.'],
   ['¿Qué pasa si no renuevo la licencia anual?','Tienes 7 días de gracia. Después el programa queda en modo solo ver: no pierdes nada, puedes ver, imprimir y exportar todo, pero no añadir datos nuevos hasta que renueves.'],
   ['¿Cómo funciona la licencia permanente?','Pagas una vez y el programa es tuyo. Incluye un año de actualizaciones; después, si quieres las versiones nuevas, renuevas solo el plan de actualizaciones. Si no, sigues usando tu versión sin límite de tiempo.'],
-  ['¿Cuánto cuesta pagar mes a mes?','Un 20% más que el anual: $29.90, $59.90, $89.90 o $179.90 al mes según el paquete. Puedes cambiar a anual cuando quieras.'],
+  ['¿Cuánto cuesta al mes?','$29.90, $59.90, $89.90 o $179.90 al mes según el paquete, sin contrato. Si pagas el año completo te ahorras 2 meses: $299, $599, $899 o $1,799 al año.'],
   ['¿Funciona en Mac?','Sí, en Mac con chip Apple o Intel, y en Windows 10 y 11.'],
   ['¿Mi contador puede entrar?','Sí. En todos los paquetes invitas a tu contador sin que cuente como usuario.'],
   ['¿Cómo compro o pido ayuda?','Llámanos al (787) 705-2885. Para comprar, renovar o subir de paquete también puedes escribir a ventas@cobaltbalance.com. Para ayuda con el programa: soporte@cobaltbalance.com.']
@@ -338,18 +338,18 @@ document.getElementById('why').innerHTML = cards(why);
 
 const plansEl = document.getElementById('plans'), note = document.getElementById('note');
 const renderPlans = m => {
-  note.textContent = m === 'anual' ? 'Pagas una vez al año. Es la forma más económica.' : m === 'mensual' ? 'Sin compromiso de un año. Cuesta 20% más que el anual.' : 'Pagas una vez y es tuyo. Incluye 1 año de actualizaciones.';
+  note.textContent = m === 'anual' ? 'Pagas una vez al año y te ahorras 2 meses. Es la forma más económica.' : m === 'mensual' ? 'Sin contrato: cancelas cuando quieras. Si pagas el año completo, te regalamos 2 meses.' : 'Pagas una vez y es tuyo. Incluye 1 año de actualizaciones.';
   plansEl.innerHTML = plans.map(p => {
     const qbYear = p.qb * 12;
     const price = m === 'anual' ? `<b>${money(p.a)}</b><span>/año</span>` : m === 'mensual' ? `<b>${money(p.m)}</b><span>/mes</span>` : `<b>${money(p.p)}</b><span>una vez</span>`;
-    const extra = m === 'anual' ? `QuickBooks ${p.qbn}: ${money(qbYear)}/año` : m === 'mensual' ? `QuickBooks ${p.qbn}: ${money(p.qb)}/mes` : `Actualizaciones opcionales: ${money(p.u)}/año desde el segundo año`;
+    const extra = m === 'anual' ? `Equivale a ${money(+(p.a / 12).toFixed(2))}/mes · QuickBooks ${p.qbn}: ${money(qbYear)}/año` : m === 'mensual' ? `O ${money(p.a)} al año (2 meses gratis) · QuickBooks ${p.qbn}: ${money(p.qb)}/mes` : `Actualizaciones opcionales: ${money(p.u)}/año desde el segundo año`;
     const save = m === 'anual' ? `Ahorras ${money(qbYear - p.a)} al año` : m === 'mensual' ? `Ahorras ${money(+(p.qb - p.m).toFixed(2))} al mes` : `En 3 años: ${money(p.p + 2 * p.u)} vs ${money(qbYear * 3)}`;
     return `<div class="plan${p.pop ? ' pop' : ''}">${p.pop ? '<span class="tag">El más escogido</span>' : ''}<h3>${p.n}</h3><div class="who">${p.who}</div><div class="price">${price}</div><div class="extra">${extra}</div><span class="save">${save}</span><ul>${p.li.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn ${p.pop ? 'b-co' : 'b-line'}" href="mailto:ventas@cobaltbalance.com?subject=${encodeURIComponent('Quiero Cobalt Balance ' + p.n)}">Quiero ${p.n}</a></div>`;
   }).join('');
 };
 const seg = document.getElementById('seg');
 seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderPlans(b.dataset.m); });
-renderPlans('anual');
+renderPlans('mensual');
 
 document.getElementById('cmp').innerHTML = cmp.map(([a, b, c]) => `<tr><th scope="row" style="font-weight:600">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('');
 document.getElementById('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
