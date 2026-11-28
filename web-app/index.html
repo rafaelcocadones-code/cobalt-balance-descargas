@@ -770,7 +770,7 @@ let LIC = null, LIC_INFO = null;
 /* Paquetes, prueba y licencias.
    La clave (CB1) lleva: n nombre, i referencia, p paquete, t tipo (anual | mensual | permanente),
    e vence (anual y mensual), up updates hasta (permanente), u usuarios y x empleados (opcionales, cambian el límite del paquete). */
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.6.2';
 const APP_RELEASE = '2026-11-28';   // fecha de salida de esta versión
 const TRIAL_DAYS = 30, GRACE_DAYS = 7;
 const PLANS = {
@@ -2160,6 +2160,7 @@ VIEWS.aprende = () => {
     <h3 style="font-size:18px;margin-bottom:6px">Aprende contabilidad usando el programa</h3>
     <p style="margin:0 0 10px">No necesitas saber contabilidad. En cada lección haces tú mismo los pasos en un <b>modo práctica</b>, con datos de mentira: tus datos reales no se tocan. Un asistente te dice qué hacer, te señala dónde tocar y revisa que lo hiciste.</p>
     <div class="row"><div class="coach-bar" style="flex:1;max-width:340px;height:10px"><i style="width:${pct}%"></i></div><b>${d.length} de ${LESSONS.length} lecciones</b><span class="spacer"></span>
+    <button class="btn" onclick="Tour.start(true)">Ver el recorrido del programa</button>
     ${nextIdx >= 0 ? `<button class="btn pri" onclick="startLesson(${nextIdx})">${d.length ? 'Continuar' : 'Empezar'}: lección ${nextIdx + 1}</button>` : '<span class="pill p-ok">¡Completaste todas!</span>'}</div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
     ${LESSONS.map((L, i) => `<div class="card lesson ${d.includes(L.id) ? 'done' : ''}"><div class="row" style="margin-bottom:6px"><span class="lnum">${d.includes(L.id) ? '✓' : i + 1}</span><span class="muted" style="font-size:12.5px">${L.mins} min · ${L.steps.length} pasos</span></div><b style="font-size:15px">${esc(L.title)}</b><div style="margin-top:10px"><button class="btn sm ${d.includes(L.id) ? '' : 'pri'}" onclick="startLesson(${i})">${d.includes(L.id) ? 'Repetir' : 'Empezar'}</button></div></div>`).join('')}
@@ -2920,7 +2921,7 @@ const Reg = {
     if (this.get('cb_reg_seen') !== today()) { try { await this.send({ accion:'visto' }); this.set('cb_reg_seen', today()); } catch(e) {} }
   },
   needed(){ return !this.get('cb_reg_done') && !LIC && !Practice.on; },
-  start(){ if (this.needed()) this.form(); else this.flush(); },
+  start(){ if (this.needed()) this.form(); else { this.flush(); setTimeout(() => Tour.start(), 800); } },
   form(){
     const el = document.createElement('div'); el.className = 'modal-bg'; el.style.zIndex = 70; el.id = 'regModal';
     el.innerHTML = `<form class="modal" style="width:min(520px,100%)" id="regForm"><header>${COBALT_ICON.replace('<svg ', '<svg width="26" height="26" style="margin-right:10px" ')}Empieza tu prueba gratis de ${TRIAL_DAYS} días</header>
@@ -2944,8 +2945,70 @@ const Reg = {
       if (!d.nombre || !d.negocio || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { el.querySelector('#regErr').textContent = 'Escribe tu nombre, el del negocio y un email válido.'; return; }
       this.set('cb_reg_pending', JSON.stringify(d)); this.set('cb_reg_done', '1');
       el.remove(); toast('¡Bienvenido! Tu prueba de ' + TRIAL_DAYS + ' días está activa.');
-      this.flush();
+      this.flush(); setTimeout(() => Tour.start(), 600);
     };
+  },
+};
+/* =========================================================
+   Recorrido de bienvenida: la primera vez enseña dónde está cada cosa, con un resaltado.
+   Se puede repetir desde "Aprende a usarlo".
+   ========================================================= */
+const Tour = {
+  i:0, el:null,
+  steps(){
+    const nav = h => () => document.querySelector(`#nav a[href="${h}"]`);
+    return [
+      { t:'¡Bienvenido a ' + brandName() + '!', b:'Te enseño en un minuto dónde está todo. Puedes saltarlo cuando quieras y verlo otra vez en "Aprende a usarlo".' },
+      { t:'Inicio', b:'Tu resumen: lo que vendiste y gastaste este mes, lo que te deben, el banco y el IVU por pagar.', el:nav('#/') },
+      { t:'El botón + Nuevo', b:'Casi todo empieza aquí: factura, cotización, gasto, pago recibido, cheque, cliente, empleado y más.', el:() => document.querySelector('.newwrap > .btn') },
+      { t:'Ventas', b:'Facturas con IVU, cotizaciones que se convierten en factura, facturas que se repiten solas cada mes y los pagos que recibes.', el:nav('#/facturas') },
+      { t:'Compras', b:'Anota tus gastos, imprime cheques y lleva tus proveedores.', el:nav('#/gastos') },
+      { t:'Nómina', b:'Haz la nómina con las retenciones de Puerto Rico (Seguro Social, Medicare, Hacienda, SINOT) y envía los talonarios por email.', el:nav('#/nominas') },
+      { t:'Banco', b:'Conecta tu banco, PayPal o Stripe para que los movimientos lleguen solos, y cuadra con el estado del banco.', el:nav('#/banco') },
+      { t:'Reportes', b:'Estado de resultados, balance general, reporte de IVU, cuentas por cobrar y más. Se imprimen o se exportan.', el:nav('#/reportes') },
+      { t:'Ajustes', b:'Los datos de tu empresa, tu licencia, la nómina, la nube para usarlo en varias computadoras y los respaldos.', el:nav('#/ajustes') },
+      { t:'Aprende a usarlo', b:'Lecciones cortas donde practicas con datos de mentira: un asistente te señala dónde tocar y revisa que lo hiciste bien. Tus datos reales no se tocan.', el:nav('#/aprende') },
+      { t:'¡Listo para empezar!', b:'Te recomiendo la primera lección: en 5 minutos haces tu primera factura de práctica. También tienes la guía completa en el menú <b>Ayuda → Guía de uso</b> (o tecla F1) y en PDF junto al programa.', end:true },
+    ];
+  },
+  start(force){
+    if (!force && (this.done() || Practice.on || Tut.active)) return;
+    this.i = 0; this.list = this.steps(); this.draw();
+  },
+  done(){ try { return !!localStorage.getItem('cb_tour_done'); } catch(e) { return true; } },
+  finish(lesson){ try { localStorage.setItem('cb_tour_done', '1'); } catch(e) {} if (this.el) this.el.remove(); this.el = null; window.removeEventListener('resize', this.onResize); if (lesson) go('#/aprende'); },
+  onResize(){ Tour.draw(); },
+  draw(){
+    const st = this.list[this.i]; if (!st) return this.finish();
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'tour'; document.body.appendChild(this.el); window.addEventListener('resize', this.onResize); }
+    let tgt = st.el ? st.el() : null;
+    if (tgt && innerWidth < 900 && tgt.closest('#side') && !$('#side').classList.contains('open')) $('#side').classList.add('open');
+    if (tgt) { tgt.scrollIntoView({ block:'nearest' }); const r = tgt.getBoundingClientRect(); if (!r.width || !r.height) tgt = null; }
+    const r = tgt ? tgt.getBoundingClientRect() : null, pad = 6;
+    const hole = r ? `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px` : 'left:50%;top:45%;width:0;height:0';
+    const W = Math.min(360, innerWidth - 24);
+    let pos;
+    if (!r) pos = `left:${(innerWidth - W) / 2}px;top:${Math.max(20, innerHeight * 0.28)}px`;
+    else if (r.right + 16 + W < innerWidth) pos = `left:${r.right + 16}px;top:${Math.min(Math.max(12, r.top - 10), innerHeight - 260)}px`;
+    else pos = `left:${Math.max(12, Math.min(r.left, innerWidth - W - 12))}px;top:${r.bottom + 14 + 240 < innerHeight ? r.bottom + 14 : Math.max(12, r.top - 250)}px`;
+    const n = this.list.length, dots = this.list.map((_, k) => `<i style="width:${k === this.i ? 18 : 7}px;height:7px;border-radius:9px;background:${k === this.i ? 'var(--brand)' : '#cbd5e1'};display:inline-block;margin-right:4px;transition:width .2s"></i>`).join('');
+    this.el.innerHTML = `<div style="position:fixed;inset:0;z-index:80"></div>
+      <div style="position:fixed;${hole};border-radius:12px;box-shadow:0 0 0 9999px rgba(8,15,40,.62),0 0 0 3px #8fb0ff;z-index:81;pointer-events:none;transition:all .25s ease"></div>
+      <div role="dialog" aria-labelledby="tourT" style="position:fixed;${pos};width:${W}px;z-index:82;background:#fff;color:#0b1430;border-radius:16px;padding:18px 18px 14px;box-shadow:0 24px 60px -18px rgba(0,10,60,.55)">
+        <div style="font-size:12px;color:#64748b;font-weight:600;margin-bottom:4px">${this.i + 1} de ${n}</div>
+        <h3 id="tourT" style="margin:0 0 6px;font-size:18px">${esc(st.t)}</h3>
+        <p style="margin:0 0 14px;line-height:1.5">${st.b}</p>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${dots}</span><span class="spacer" style="flex:1"></span>
+          ${st.end ? `<button class="btn" data-a="close">Explorar solo</button><button class="btn pri" data-a="lesson">Empezar la lección 1</button>`
+            : `${this.i ? '<button class="btn" data-a="back">Atrás</button>' : '<button class="btn link" data-a="close">Saltar</button>'}<button class="btn pri" data-a="next">${this.i ? 'Siguiente' : 'Empezar'}</button>`}</div></div>`;
+    this.el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === 'next') { this.i++; this.draw(); } else if (a === 'back') { this.i--; this.draw(); }
+      else if (a === 'lesson') { this.finish(); go('#/aprende'); setTimeout(() => { try { startLesson(0); } catch(e) {} }, 300); }
+      else { if (innerWidth < 900) $('#side').classList.remove('open'); this.finish(); }
+    });
+    const pri = this.el.querySelector('.btn.pri'); if (pri) pri.focus();
+    this.el.onkeydown = ev => { if (ev.key === 'Escape') this.finish(); if (ev.key === 'ArrowRight' && !st.end) { this.i++; this.draw(); } if (ev.key === 'ArrowLeft' && this.i) { this.i--; this.draw(); } };
   },
 };
 /* =========================================================

@@ -97,18 +97,24 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <li><a href="#pantalla">Conoce la pantalla</a></li>
       <li><a href="#clientes">Clientes y productos</a></li>
       <li><a href="#facturas">Hacer una factura</a></li>
+      <li><a href="#cotizaciones">Cotizaciones y facturas que se repiten</a></li>
       <li><a href="#cobrar">Cobrar una factura</a></li>
+      <li><a href="#inventario">Inventario</a></li>
       <li><a href="#gastos">Anotar gastos</a></li>
       <li><a href="#cheques">Escribir cheques</a></li>
       <li><a href="#transferencias">Pagar la tarjeta y mover dinero</a></li>
       <li><a href="#nomina">Hacer la nómina</a></li>
-      <li><a href="#asistente">La IA y la nómina</a></li>
+      <li><a href="#asistente">Que la IA te ayude con la nómina</a></li>
+      <li><a href="#bancolinea">Banco en línea, PayPal y Stripe</a></li>
       <li><a href="#conciliar">Cuadrar con el banco</a></li>
       <li><a href="#reportes">Reportes y el IVU del mes</a></li>
       <li><a href="#nube">Respaldos y la nube</a></li>
+      <li><a href="#licencia">Comprar o renovar tu licencia</a></li>
+      <li><a href="#actualizaciones">Actualizaciones</a></li>
       <li><a href="#empresas">Varias empresas o sedes</a></li>
       <li><a href="#rutina">Tu rutina</a></li>
       <li><a href="#problemas">Si algo no sale</a></li>
+      <li><a href="#ayuda">Ayuda y contacto</a></li>
       <li><a href="#glosario">Palabras que vas a ver</a></li>
     </ol>
   </nav>
@@ -137,7 +143,21 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       </ol>
       <div class="note tip"><strong>Si nunca has hecho contabilidad</strong>Entra a <b class="ui">Aprende a usarlo</b> en el menú. Son 9 lecciones cortas que haces tú mismo en un modo práctica, con datos de mentira, mientras un asistente te dice qué tocar y te explica cada concepto.</div>
       <div class="note tip"><strong>Consejo</strong>Dentro del programa, la tecla F1 abre esta guía.</div>
-    </section>
+    
+      <h3>Abrir el programa en Mac</h3>
+      <ol class="steps">
+        <li>Baja el archivo para tu Mac: <b class="ui">Mac con chip M</b> (2020 en adelante) o <b class="ui">Mac Intel</b>.</li>
+        <li>Haz doble clic en el zip y arrastra <b>Cobalt Balance</b> a la carpeta <b>Aplicaciones</b>.</li>
+        <li>La primera vez, haz clic derecho sobre el programa y escoge <b class="ui">Abrir</b>, y otra vez <b class="ui">Abrir</b> en el aviso. Después abre normal.</li>
+      </ol>
+      <h3>La primera vez que lo abres</h3>
+      <ol class="steps">
+        <li>Llena tus datos para activar la <b>prueba gratis de 30 días</b>: tu nombre, el del negocio y tu email. Solo se envían esos datos de contacto; tu contabilidad se queda en tu computadora.</li>
+        <li>Sigue el <b>recorrido de bienvenida</b>: en un minuto te señala dónde está cada cosa. Lo puedes repetir en <b class="ui">Aprende a usarlo → Ver el recorrido del programa</b>.</li>
+      </ol>
+      <figure><img src="recorrido.jpg" alt="Recorrido de bienvenida resaltando el botón + Nuevo" width="1120" height="720"><figcaption>El recorrido de bienvenida te señala cada parte del programa.</figcaption></figure>
+      <div class="note tip"><strong>Déjalo en una carpeta fija</strong>No lo abras desde dentro del zip ni lo muevas cada vez. El programa se actualiza solo en la misma carpeta, y tus datos se guardan aparte, así que nunca se pierden al actualizar.</div>
+</section>
 
     <section id="empresa">
       <h2><span class="n">2</span>Tus primeros 10 minutos</h2>
@@ -154,11 +174,11 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <h3>Ponle el nombre y el logo de tu empresa</h3>
       <p>Con tu licencia, el programa deja de llamarse Cobalt Balance y lleva el nombre de tu negocio seguido de "Balance".</p>
       <ol class="steps">
-        <li>Entra a <b class="ui">Ajustes → Nombre y logo</b>.</li>
-        <li>Pega la clave de licencia que te envió Cobalt Studio y pulsa <b class="ui">Activar licencia</b>. El nombre cambia al momento.</li>
+        <li>Entra a <b class="ui">Ajustes → Licencia y marca</b>.</li>
+        <li>Pega tu clave de licencia y pulsa <b class="ui">Activar licencia</b>. El nombre cambia al momento.</li>
         <li>En <b class="ui">Logo</b>, elige la imagen de tu logo. Aparece en el menú y en tus facturas impresas.</li>
       </ol>
-      <figure><img src="marca.jpg" alt="Pantalla Nombre y logo con el campo para la clave de licencia" width="1120" height="720"><figcaption>Ajustes → Nombre y logo.</figcaption></figure>
+      <figure><img src="marca.jpg" alt="Pantalla Licencia y marca con el campo para la clave y el botón Comprar licencia" width="1120" height="720"><figcaption>Ajustes → Licencia y marca.</figcaption></figure>
       <div class="note tip"><strong>Bueno saber</strong>Copia la clave completa, tal como la recibiste. El icono del programa en Windows sigue siendo el de Cobalt Balance.</div>
       <h3>Pon el dinero con el que empiezas</h3>
       <p>El programa empieza con el banco en cero. Para que tu balance sea real, anota lo que tienes hoy en la cuenta:</p>
@@ -259,8 +279,28 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <div class="note warn"><strong>Si te equivocaste</strong>No borres una factura emitida. Ábrela y pulsa <b class="ui">Anular</b>. Si ya tiene pagos, primero elimina los pagos en la parte de abajo de la factura.</div>
     </section>
 
+    <section id="cotizaciones" aria-labelledby="h-cotizaciones">
+      <h2 id="h-cotizaciones"><span class="n">6</span>Cotizaciones y facturas que se repiten</h2>
+      <p class="why">Una cotización es el estimado que le mandas al cliente antes de hacer el trabajo. Las facturas recurrentes son las que cobras igual cada mes, como un mantenimiento o una renta.</p>
+      <h3>Hacer una cotización</h3>
+      <ol class="steps">
+        <li>Toca <b class="ui">+ Nuevo → Cotización</b>, o entra a <b class="ui">Cotizaciones</b> en el menú.</li>
+        <li>Escoge el cliente, la fecha de <b>Válida hasta</b> y las líneas, igual que en una factura. El IVU se calcula solo.</li>
+        <li>Pulsa <b class="ui">Guardar como enviada</b> y usa <b class="ui">Imprimir / PDF</b> para mandársela.</li>
+        <li>Cuando el cliente acepte, abre la cotización y pulsa <b class="ui">Convertir en factura</b>. Se crea la factura con todo lleno.</li>
+      </ol>
+      <figure><img src="cotizaciones.jpg" alt="Formulario de nueva cotización con cliente, líneas e IVU" width="1120" height="720"><figcaption>Una cotización no cuenta en los libros hasta que la conviertes en factura.</figcaption></figure>
+      <h3>Facturas que se crean solas</h3>
+      <ol class="steps">
+        <li>Abre una factura que cobras siempre igual y pulsa <b class="ui">Hacer recurrente</b>.</li>
+        <li>Escoge la <b>Frecuencia</b> (por ejemplo, <b class="ui">Cada mes</b>) y la fecha de la <b>Próxima factura</b>.</li>
+        <li>Desde ahí, el programa crea la factura cada vez que toca. Las ves en <b class="ui">Facturas recurrentes</b>, donde también las pausas o las cambias.</li>
+      </ol>
+      <div class="note tip"><strong>Si no abriste el programa</strong>Si pasan días sin abrirlo, al abrirlo crea las facturas que faltaban, con la fecha que les tocaba.</div>
+    </section>
+
     <section id="cobrar">
-      <h2><span class="n">6</span>Cobrar una factura</h2>
+      <h2><span class="n">7</span>Cobrar una factura</h2>
       <p class="why">Cuando el cliente te paga, lo anotas para que la factura deje de aparecer como deuda y el dinero entre a tu banco.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Pago recibido</b>. También puedes abrir la factura y pulsar <b class="ui">Registrar pago</b>.</li>
@@ -274,8 +314,22 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <div class="note tip"><strong>Consejo</strong>En <b class="ui">Facturas</b>, la pestaña <b class="ui">Vencidas</b> te da la lista de a quién llamar hoy.</div>
     </section>
 
+    <section id="inventario" aria-labelledby="h-inventario">
+      <h2 id="h-inventario"><span class="n">8</span>Inventario</h2>
+      <p class="why">Si vendes productos, el programa lleva cuántos te quedan y cuánto te costaron. Cada venta rebaja la cantidad y anota el costo, sin que hagas nada más.</p>
+      <ol class="steps">
+        <li>En <b class="ui">Productos y servicios</b>, abre o crea un producto y marca <b class="ui">Llevar inventario de este producto</b>.</li>
+        <li>Escribe la <b>Cantidad inicial</b> que tienes hoy y el <b>Costo por unidad</b>.</li>
+        <li>Si quieres un aviso, llena <b>Avisarme cuando queden</b> con la cantidad mínima. Te sale en Inicio cuando se esté acabando.</li>
+        <li>Cuando te llegue mercancía, abre el producto y pulsa <b class="ui">Recibir mercancía</b>. El costo promedio se ajusta solo.</li>
+        <li>Si al contar no cuadra, usa <b class="ui">Ajustar cantidad</b>.</li>
+      </ol>
+      <figure><img src="inventario.jpg" alt="Lista de productos y servicios con columna de existencia" width="1120" height="720"><figcaption>Productos y servicios: la columna En existencia y el botón Valor del inventario.</figcaption></figure>
+      <div class="note tip"><strong>Dónde ver cuánto vale</strong>En <b class="ui">Reportes → Inventario</b> ves la cantidad y el valor de cada producto, y el costo de lo vendido.</div>
+    </section>
+
     <section id="gastos">
-      <h2><span class="n">7</span>Anotar gastos</h2>
+      <h2><span class="n">9</span>Anotar gastos</h2>
       <p class="why">Cada gasto que anotas baja tu ganancia en los reportes. Si no los anotas, parecerá que ganas más de lo real.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Gasto</b>.</li>
@@ -291,7 +345,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="cheques">
-      <h2><span class="n">8</span>Escribir cheques</h2>
+      <h2><span class="n">10</span>Escribir cheques</h2>
       <p class="why">El programa lleva el registro de tus cheques, escribe el monto en letras y lo imprime sobre tu papel de cheques.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Cheque</b>.</li>
@@ -317,7 +371,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="transferencias">
-      <h2><span class="n">9</span>Pagar la tarjeta y mover dinero</h2>
+      <h2><span class="n">11</span>Pagar la tarjeta y mover dinero</h2>
       <p class="why">Pagar la tarjeta de crédito no es un gasto nuevo: los gastos ya los anotaste cuando compraste. Es mover dinero del banco a la tarjeta.</p>
       <ol class="steps">
         <li>Pulsa <b class="ui">+ Nuevo</b> y elige <b class="ui">Transferencia</b>.</li>
@@ -335,7 +389,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
 
 
     <section id="nomina">
-      <h2><span class="n">10</span>Hacer la nómina</h2>
+      <h2><span class="n">12</span>Hacer la nómina</h2>
       <p class="why">El programa calcula el pago de cada empleado, hace el talonario y lo registra en la contabilidad. Tú solo pones las horas.</p>
       <h3>Antes de la primera nómina</h3>
       <ol class="steps">
@@ -369,7 +423,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="asistente">
-      <h2><span class="n">11</span>Que la IA te ayude con la nómina</h2>
+      <h2><span class="n">13</span>Que la IA te ayude con la nómina</h2>
       <p class="why">Puedes conectar un asistente de IA, como Claude, para que prepare la nómina por ti. Le hablas normal: "María trabajó 6 horas extra y José tiene un bono de $100".</p>
       <h3>Conectarlo</h3>
       <ol class="steps">
@@ -391,8 +445,20 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <div class="note warn"><strong>Cuida el enlace</strong>Quien tenga el enlace puede ver tu nómina. No lo compartas. Si se pierde, pulsa <b class="ui">Revocar</b> y crea otro.</div>
     </section>
 
+    <section id="bancolinea" aria-labelledby="h-bancolinea">
+      <h2 id="h-bancolinea"><span class="n">14</span>Banco en línea, PayPal y Stripe</h2>
+      <p class="why">En vez de anotar cada movimiento, conecta tu banco y tus cuentas de cobro. Los movimientos llegan solos y tú solo los confirmas.</p>
+      <ol class="steps">
+        <li>Primero conecta la nube en <b class="ui">Ajustes → Sincronización en la nube</b>. El banco en línea funciona con la nube.</li>
+        <li>Entra a <b class="ui">Banco en línea</b> y pulsa <b class="ui">Conectar banco</b>, <b class="ui">Conectar PayPal</b> o <b class="ui">Conectar Stripe</b>, y sigue los pasos.</li>
+        <li>Los movimientos nuevos salen en <b class="ui">Por revisar</b>. El programa te sugiere si es el pago de una factura o un gasto conocido; confirmas con un toque.</li>
+        <li>En PayPal y Stripe, las comisiones se anotan aparte, así tu ganancia sale exacta.</li>
+      </ol>
+      <div class="note"><strong>Tu contraseña del banco</strong>El banco se conecta en una ventana segura del proveedor. El programa nunca ve ni guarda tu contraseña del banco.</div>
+    </section>
+
     <section id="conciliar">
-      <h2><span class="n">12</span>Cuadrar con el banco</h2>
+      <h2><span class="n">15</span>Cuadrar con el banco</h2>
       <p class="why">Una vez al mes comparas lo que anotaste con lo que dice el banco. Así encuentras cargos que olvidaste, errores y cheques sin cobrar. A esto se le llama conciliar.</p>
       <h3>Lo que necesitas</h3>
       <ul>
@@ -425,7 +491,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="reportes">
-      <h2><span class="n">13</span>Reportes y el IVU del mes</h2>
+      <h2><span class="n">16</span>Reportes y el IVU del mes</h2>
       <p class="why">Los reportes responden las preguntas del negocio. No tienes que hacer nada para prepararlos: salen de lo que anotaste.</p>
       <div class="tablewrap"><table>
         <tr><th>Reporte</th><th>Pregunta que responde</th></tr>
@@ -452,7 +518,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="nube">
-      <h2><span class="n">14</span>Respaldos y la nube</h2>
+      <h2><span class="n">17</span>Respaldos y la nube</h2>
       <p class="why">Tus datos viven en tu computadora. Si se daña o te la roban, un respaldo es lo único que los recupera.</p>
       <h3>Hacer un respaldo</h3>
       <ol class="steps">
@@ -475,8 +541,38 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <div class="note warn"><strong>Dos personas a la vez</strong>Si dos personas cambian el mismo registro, se queda el cambio más reciente. Pónganse de acuerdo sobre quién factura.</div>
     </section>
 
+    <section id="licencia" aria-labelledby="h-licencia">
+      <h2 id="h-licencia"><span class="n">18</span>Comprar o renovar tu licencia</h2>
+      <p class="why">Durante la prueba de 30 días tienes todo el paquete Pro. Para seguir después, compra tu licencia; todo lo que hiciste en la prueba se queda.</p>
+      <ol class="steps">
+        <li>Pulsa <b class="ui">Comprar</b> en el aviso de la prueba, o en <b class="ui">Ajustes → Licencia y marca → Comprar licencia</b>.</li>
+        <li>En la página que se abre, escoge el paquete (Básico, Negocio, Pro o Empresa) y cómo pagar: <b>mensual</b>, <b>anual</b> (2 meses gratis) o <b>permanente</b>.</li>
+        <li>Paga con PayPal o con tarjeta.</li>
+        <li><b>Vuelve al programa: la licencia se activa sola</b> en unos segundos y te sale un mensaje de gracias. La página también te enseña la licencia por si la quieres guardar.</li>
+      </ol>
+      <figure><img src="marca.jpg" alt="Pantalla Licencia y marca con el botón Comprar licencia" width="1120" height="720"><figcaption>Ajustes → Licencia y marca: activar, comprar y pedir ayuda.</figcaption></figure>
+      <h3>Qué pasa después</h3>
+      <ul>
+        <li><b>Mensual:</b> PayPal te cobra cada mes y el programa renueva la licencia solo. Si cancelas, sigue hasta la fecha pagada.</li>
+        <li><b>Anual:</b> vence en un año. Para renovarla, cómprala otra vez en cobaltbalance.com/comprar y pega la nueva licencia, o vuelve a pulsar <b class="ui">Comprar</b> en el programa.</li>
+        <li><b>Permanente:</b> es tuya para siempre e incluye un año de actualizaciones.</li>
+        <li>Si una licencia vence, tienes 7 días de gracia. Después el programa queda en modo solo ver: no pierdes nada y puedes exportar todo.</li>
+      </ul>
+    </section>
+
+    <section id="actualizaciones" aria-labelledby="h-actualizaciones">
+      <h2 id="h-actualizaciones"><span class="n">19</span>Actualizaciones</h2>
+      <p class="why">El programa se mantiene al día solo. No tienes que bajar nada otra vez.</p>
+      <ol class="steps">
+        <li>Al abrirlo, y cada 6 horas, el programa busca si hay versión nueva.</li>
+        <li>Si la hay, la baja en el fondo y te pregunta si quieres <b class="ui">Reiniciar ahora</b>. Si escoges <b class="ui">Después</b>, la versión nueva abre la próxima vez.</li>
+        <li>Para buscar a mano: menú <b class="ui">Ayuda → Buscar actualizaciones</b>.</li>
+      </ol>
+      <div class="note tip"><strong>Tus datos están seguros</strong>La actualización solo cambia el programa. Tus datos se guardan aparte y no se tocan. Cada versión va firmada por Cobalt Studio: si alguien la cambiara, el programa no la usa.</div>
+    </section>
+
     <section id="empresas">
-      <h2><span class="n">15</span>Varias empresas o sedes</h2>
+      <h2><span class="n">20</span>Varias empresas o sedes</h2>
       <p class="why">Si tienes más de una LLC o corporación, cada una necesita sus propios libros: su banco, sus clientes, su nómina y su número de patrono. El programa las guarda por separado y te deja verlas juntas cuando quieras.</p>
       <h3>Añadir otra empresa</h3>
       <ol class="steps">
@@ -518,7 +614,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="rutina">
-      <h2><span class="n">16</span>Tu rutina</h2>
+      <h2><span class="n">21</span>Tu rutina</h2>
       <p class="why">Llevar los libros al día toma pocos minutos si lo haces seguido.</p>
       <div class="tablewrap"><table>
         <tr><th>Cuándo</th><th>Qué hacer</th></tr>
@@ -531,7 +627,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     </section>
 
     <section id="problemas">
-      <h2><span class="n">17</span>Si algo no sale</h2>
+      <h2><span class="n">22</span>Si algo no sale</h2>
       <dl>
         <dt>Windows no deja abrir el programa</dt><dd>En el aviso azul pulsa "Más información" y luego "Ejecutar de todas formas".</dd>
         <dt>"Ese número de factura ya existe"</dt><dd>Cambia el número de la factura por el siguiente libre.</dd>
@@ -549,8 +645,19 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
       <p><b>¿Nada de esto lo resolvió?</b> Escribe a <a href="mailto:soporte@cobaltbalance.com">soporte@cobaltbalance.com</a>. Di qué estabas haciendo y manda una foto de la pantalla. Para comprar, renovar o subir de paquete: <a href="mailto:ventas@cobaltbalance.com">ventas@cobaltbalance.com</a>. También están en el menú <b class="ui">Ayuda</b>.</p>
     </section>
 
+    <section id="ayuda" aria-labelledby="h-ayuda">
+      <h2 id="h-ayuda"><span class="n">23</span>Ayuda y contacto</h2>
+      <p class="why">Estamos en Puerto Rico y te contestamos en español.</p>
+      <ul>
+        <li><b>Ayuda con el programa:</b> soporte@cobaltbalance.com. Di qué estabas haciendo y manda una foto de la pantalla.</li>
+        <li><b>Comprar, renovar o cambiar de paquete:</b> cobaltbalance.com/comprar o ventas@cobaltbalance.com.</li>
+        <li><b>Teléfono:</b> (787) 705-2885.</li>
+        <li><b>Más formas de contacto:</b> cobaltbalance.com/contacto.</li>
+      </ul>
+    </section>
+
     <section id="glosario">
-      <h2><span class="n">18</span>Palabras que vas a ver</h2>
+      <h2><span class="n">24</span>Palabras que vas a ver</h2>
       <dl>
         <dt>Balance</dt><dd>Cuánto hay en una cuenta, o cuánto falta por pagar de una factura.</dd>
         <dt>Cuentas por cobrar</dt><dd>Lo que tus clientes te deben.</dd>

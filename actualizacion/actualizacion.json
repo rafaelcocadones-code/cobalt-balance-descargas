@@ -1,9 +1,9 @@
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "electron": "33.4.11",
   "fecha": "2026-11-28",
-  "notas": "Compra desde el programa: la licencia se activa sola al pagar.",
-  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.6.1.asar",
-  "sha256": "4fb1397ed3d531e643636a07881b12a5995aa1a19af4b534b81e2726b60f594e",
-  "sig": "MEUCIBxy620ZhL2MihBP6Y9Tm1qf8xEgjqsmbxVRqX0aqmPoAiEA6yQeMDcEGKlSJPEoqo6aqzwLAEQgEymE9qiSnF2V8+U="
+  "notas": "Recorrido de bienvenida y guía de uso actualizada.",
+  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.6.2.asar",
+  "sha256": "bbb044a4ebb69be27907dbcec0ef47f1abce77309b4343267061859b2e670d30",
+  "sig": "MEYCIQDfDz5eWUKV6uyxGlUxJpW4zEVu/pG1uXRn4yz/0hWdaQIhAOlG6malK5RMmhNkOMKKajdudFVsaWvfkeSVnCP3kTct"
 }
