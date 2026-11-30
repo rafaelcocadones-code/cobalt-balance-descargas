@@ -101,6 +101,17 @@ const PL = [
 const TIPOS = { mensual:{ n:'Mensual', d:'Se cobra solo cada mes. Cancelas cuando quieras.' }, anual:{ n:'Anual', d:'Un pago al año. Te ahorras 2 meses.' }, permanente:{ n:'Permanente', d:'Pagas una vez. Incluye 1 año de actualizaciones.' } };
 const qs = new URLSearchParams(location.search);
 const INST = /^[0-9a-f-]{36}$/i.test(qs.get('i') || '') ? qs.get('i') : '';
+// Código del distribuidor que trajo al cliente (COB-1234): viene en el enlace o quedó guardado hasta 60 días.
+const REF = (() => {
+  const ok = (v) => /^COB-[A-Z0-9]{4,6}$/.test(v);
+  const u = String(qs.get('ref') || '').trim().toUpperCase();
+  try {
+    if (ok(u)) { localStorage.setItem('cb_ref', JSON.stringify({ r: u, t: Date.now() })); return u; }
+    const g = JSON.parse(localStorage.getItem('cb_ref') || 'null');
+    if (g && ok(g.r) && Date.now() - g.t < 60 * 864e5) return g.r;
+  } catch (e) { if (ok(u)) return u; }
+  return '';
+})();
 let CFG = null, paq = PL.some(p => p.id === qs.get('p')) ? qs.get('p') : 'pro', tipo = TIPOS[qs.get('t')] ? qs.get('t') : 'mensual', venta = null;
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -116,7 +127,7 @@ function drawOptions(){
 }
 function drawSummary(){
   const p = PL.find(x => x.id === paq), v = price(tipo, paq);
-  $('sumLines').innerHTML = `<div class="line"><span>Paquete</span><b>${p.n}</b></div><div class="line"><span>Forma de pago</span><b>${TIPOS[tipo].n}</b></div>`;
+  $('sumLines').innerHTML = `<div class="line"><span>Paquete</span><b>${p.n}</b></div><div class="line"><span>Forma de pago</span><b>${TIPOS[tipo].n}</b></div>${REF ? `<div class="line"><span>Distribuidor</span><b>${esc(REF)}</b></div>` : ''}`;
   $('total').textContent = v ? money(v) + (tipo === 'mensual' ? '/mes' : tipo === 'anual' ? '/año' : '') : '';
   $('sumNote').textContent = tipo === 'mensual' ? `PayPal te cobra ${money(v)} cada mes. El programa se renueva solo.` : tipo === 'anual' ? `Equivale a ${money(v / 12)} al mes. Vence en un año.` : `Pago único. Después del primer año, las actualizaciones son opcionales.`;
 }
@@ -126,7 +137,7 @@ function datos(){
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) throw new Error('Escribe un email válido.');
   return d;
 }
-async function prepare(){ $('err').textContent = ''; const d = datos(); const j = await api(Object.assign({ accion:'preparar', paquete:paq, tipo, install_id:INST }, d)); venta = j; return j; }
+async function prepare(){ $('err').textContent = ''; const d = datos(); const j = await api(Object.assign({ accion:'preparar', paquete:paq, tipo, install_id:INST, ref:REF || undefined }, d)); venta = j; return j; }
 function fail(e){ $('err').textContent = e.message || String(e); }
 function success(j){
   const p = PL.find(x => x.id === j.paquete);
@@ -178,6 +189,9 @@ async function renderButtons(){
 }
 (async () => {
   try { CFG = await api({ accion:'config' }); } catch(e) { CFG = { precios:{ mensual:{ basico:'29.90', negocio:'59.90', pro:'89.90', empresa:'179.90' }, anual:{ basico:'299.00', negocio:'599.00', pro:'899.00', empresa:'1799.00' }, permanente:{ basico:'749.00', negocio:'1499.00', pro:'2249.00', empresa:'4499.00' } }, client_id:'' }; }
+  if (qs.get('n')) $('negocio').value = String(qs.get('n')).slice(0, 40);
+  if (qs.get('e')) $('email').value = String(qs.get('e')).slice(0, 120);
+  if (qs.get('tel')) $('telefono').value = String(qs.get('tel')).slice(0, 30);
   drawOptions(); drawSummary(); renderButtons();
 })();
 }

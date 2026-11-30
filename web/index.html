@@ -355,6 +355,11 @@ document.getElementById('cmp').innerHTML = cmp.map(([a, b, c]) => `<tr><th scope
 document.getElementById('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 }
 </script>
+<script>
+// Guarda el código del distribuidor (?ref=COB-1234) para que la compra le cuente, aunque compre después.
+try { const r = String(new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase();
+  if (/^COB-[A-Z0-9]{4,6}$/.test(r)) localStorage.setItem('cb_ref', JSON.stringify({ r, t: Date.now() })); } catch (e) {}
+</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.stack th[scope=row]:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </body>
 </html>
