@@ -463,14 +463,135 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
 
     <section id="bancolinea" aria-labelledby="h-bancolinea">
       <h2 id="h-bancolinea"><span class="n">15</span>Banco en línea, PayPal y Stripe</h2>
-      <p class="why">En vez de anotar cada movimiento, conecta tu banco y tus cuentas de cobro. Los movimientos llegan solos y tú solo los confirmas.</p>
+      <p class="why">En vez de anotar cada movimiento a mano, conectas tu banco, tu tarjeta, PayPal o Stripe. Los movimientos llegan solos al programa y tú solo los revisas y confirmas. Este capítulo explica cada paso, aunque nunca hayas usado algo así.</p>
+
+      <h3>Qué es Plaid y por qué es seguro</h3>
+      <p>Cobalt Balance no se conecta directo a tu banco. Usa <strong>Plaid</strong>, un servicio que conecta bancos con programas de finanzas. Funciona así:</p>
+      <ul>
+        <li>Tu usuario y contraseña del banco los escribes en una ventana de Plaid o en la página de tu propio banco, <strong>nunca</strong> dentro de Cobalt Balance. El programa no los ve ni los guarda.</li>
+        <li>El acceso es <strong>solo de lectura</strong>: el programa puede ver tus movimientos y tu balance, pero no puede mover, pagar ni transferir dinero.</li>
+        <li>Puedes desconectar el banco cuando quieras, y lo que ya está en tus libros no se borra.</li>
+      </ul>
+
+      <h3>Antes de empezar</h3>
+      <p>Ten esto listo. Si falta algo, el botón no funciona o la conexión se queda a medias.</p>
       <ol class="steps">
-        <li>Primero conecta la nube en <b class="ui">Ajustes → Sincronización en la nube</b>. El banco en línea funciona con la nube.</li>
-        <li>Entra a <b class="ui">Banco en línea</b> y pulsa <b class="ui">Conectar banco</b>, <b class="ui">Conectar PayPal</b> o <b class="ui">Conectar Stripe</b>, y sigue los pasos.</li>
-        <li>Los movimientos nuevos salen en <b class="ui">Por revisar</b>. El programa te sugiere si es el pago de una factura o un gasto conocido; confirmas con un toque.</li>
-        <li>En PayPal y Stripe, las comisiones se anotan aparte, así tu ganancia sale exacta.</li>
+        <li><b>La nube conectada.</b> El banco en línea solo funciona con la nube. Entra a <b class="ui">Ajustes → Sincronización en la nube</b> y entra con tu email (ver el capítulo "Respaldos y la nube"). El indicador de arriba a la derecha debe decir <b class="ui">Sincronizado</b>, no <b class="ui">Solo local</b>.</li>
+        <li><b>Fuera del modo práctica.</b> Si estás en <b class="ui">Aprende a usarlo</b>, sal del modo práctica. Con datos de mentira no se conecta el banco.</li>
+        <li><b>Tu usuario y contraseña de la banca en línea.</b> Son los mismos que usas en la app o la página de tu banco. Si no los recuerdas, recupéralos primero con tu banco.</li>
+        <li><b>Tu celular o tu email a mano.</b> Casi todos los bancos mandan un código de seguridad por mensaje de texto o por email cuando entras desde un lugar nuevo.</li>
+        <li><b>Un navegador.</b> Plaid se abre en tu navegador (Chrome, Edge o Safari). Si tu navegador bloquea ventanas emergentes, permítelas para Cobalt Balance.</li>
+        <li><b>Unos 10 minutos</b> sin prisa. La ventana de conexión dura 30 minutos; si pasan, se empieza de nuevo.</li>
       </ol>
-      <div class="note"><strong>Tu contraseña del banco</strong>El banco se conecta en una ventana segura del proveedor. El programa nunca ve ni guarda tu contraseña del banco.</div>
+      <figure><img src="banco.jpg" alt="Pantalla Banco en línea antes de conectar la nube, con el botón Ir a Sincronización" width="1120" height="720"><figcaption>Si ves "Funciona con la nube: primero conecta la sincronización", todavía falta el paso 1. Pulsa <b class="ui">Ir a Sincronización</b>.</figcaption></figure>
+
+      <h3>Conectar tu banco o tu tarjeta, paso a paso</h3>
+      <ol class="steps">
+        <li>En el menú de la izquierda, en <b class="ui">Contabilidad</b>, pulsa <b class="ui">Banco en línea</b>.</li>
+        <li>Arriba a la derecha, pulsa el botón azul <b class="ui">Conectar banco</b>.</li>
+        <li>Se abren dos cosas a la vez: en el programa, una ventana que dice <b class="ui">Conecta tu banco</b> con el aviso <b class="ui">Esperando a que termines…</b>; y en tu navegador, la ventana segura de Plaid. No cierres la del programa: se queda esperando.</li>
+        <li>Si la ventana de Plaid no se abrió, en la ventana del programa pulsa el enlace <b class="ui">Abre la ventana aquí</b>.</li>
+        <li>En Plaid, la primera pantalla dice que Cobalt Balance usa Plaid para conectar tu cuenta. Léela y pulsa <b class="ui">Continuar</b>. Si te pide tu número de teléfono para Plaid, es opcional; puedes seguir sin ponerlo.</li>
+        <li>Busca tu banco: escribe su nombre en el buscador (por ejemplo, el nombre de tu cooperativa o de tu banco) y tócalo en la lista. Si tu banco tiene varias opciones, escoge la de <b>banca en línea personal</b> o <b>comercial</b> según la cuenta que vas a conectar.</li>
+        <li>Ahora pasa una de estas dos cosas, según el banco:
+          <ul>
+            <li><b>Te pide usuario y contraseña ahí mismo:</b> escribe los de tu banca en línea y pulsa <b class="ui">Enviar</b> o <b class="ui">Continuar</b>.</li>
+            <li><b>Te lleva a la página de tu banco:</b> algunos bancos grandes abren su propia página. Entra como siempre, y cuando el banco te pregunte si permites compartir tus datos, marca las cuentas y pulsa <b>Permitir</b> o <b>Autorizar</b>. El banco te devuelve solo a Plaid.</li>
+          </ul></li>
+        <li>Si el banco manda un código de seguridad, escoge cómo recibirlo (texto o email), búscalo en tu celular o tu correo y escríbelo en la pantalla. El código vence en pocos minutos; si vence, pide otro.</li>
+        <li>Plaid te enseña tus cuentas. <b>Marca solo las del negocio</b>: por ejemplo la cuenta de cheques comercial y la tarjeta de crédito del negocio. Deja sin marcar tus cuentas personales. Pulsa <b class="ui">Continuar</b>.</li>
+        <li>Cuando Plaid diga que terminó, pulsa <b class="ui">Continuar</b> o <b class="ui">Listo</b> y cierra esa pestaña del navegador.</li>
+        <li>Vuelve a Cobalt Balance. En unos segundos la ventana de espera se cierra sola y sale el aviso <b class="ui">Banco conectado: N movimientos</b>. El programa trae los movimientos de los <b>últimos 90 días</b>.</li>
+      </ol>
+      <div class="note tip"><strong>Varias cuentas o varios bancos</strong>Repite los pasos con <b class="ui">Conectar banco</b> por cada banco distinto. Las cuentas del mismo banco se conectan juntas en el paso 9.</div>
+
+      <h3>Dile al programa qué cuenta es cada una</h3>
+      <p>Después de conectar, en <b class="ui">Banco en línea</b> aparece una tarjeta con el nombre de tu banco, la etiqueta <b class="ui">Conectado</b> y una línea por cada cuenta (con sus últimos 4 números y el balance que dice el banco). Al lado de cada una hay una lista.</p>
+      <ol class="steps">
+        <li>El programa ya escogió por ti: la cuenta de cheques va a <b class="ui">Banco</b> y la tarjeta a <b class="ui">Tarjeta de crédito</b>. Revisa que esté bien.</li>
+        <li>Si tienes más de una cuenta de banco, en la lista escoge a qué cuenta de tus libros va cada una.</li>
+        <li>Si una cuenta no es del negocio, escoge <b class="ui">— No usar —</b>. Sus movimientos no te van a salir para revisar.</li>
+      </ol>
+      <div class="note warn"><strong>Importante</strong>Si una cuenta se queda en "No usar", sus movimientos no entran a tus libros. Arriba de la lista verás un aviso con cuántos movimientos están en cuentas marcadas "No usar".</div>
+
+      <h3>Revisar los movimientos (lo que harás cada semana)</h3>
+      <p>Los movimientos nuevos salen en la pestaña <b class="ui">Por revisar</b>. Cada línea tiene fecha, descripción, monto (rojo si salió dinero, verde si entró) y una sugerencia:</p>
+      <div class="tablewrap"><table>
+        <tr><th>La sugerencia dice</th><th>Qué significa</th><th>Qué haces</th></tr>
+        <tr><td><b>Coincide</b></td><td>Ya lo anotaste antes (un gasto, un pago o un cheque).</td><td>Pulsa <b class="ui">Confirmar</b>. No se anota dos veces.</td></tr>
+        <tr><td><b>Pago</b> · Factura #</td><td>Entró dinero igual al balance de una factura abierta.</td><td>Pulsa <b class="ui">Registrar pago</b>. La factura queda pagada.</td></tr>
+        <tr><td><b>Gasto</b> o <b>Depósito</b> (como la vez anterior)</td><td>Es del mismo comercio que ya categorizaste antes.</td><td>Pulsa <b class="ui">Añadir</b>. Se anota en la misma categoría.</td></tr>
+        <tr><td>Sin sugerencia</td><td>Es nuevo para el programa.</td><td>Usa uno de los botones de abajo.</td></tr>
+      </table></div>
+      <p>Cuando no hay sugerencia, o la sugerencia no es correcta, usa estos botones:</p>
+      <ul>
+        <li><b class="ui">Gasto…</b> (dinero que salió): abre un gasto ya lleno con la fecha y el monto. Escoge la categoría y el proveedor, y guarda. La próxima vez, el programa recuerda la categoría de ese comercio.</li>
+        <li><b class="ui">Pago de factura…</b> (dinero que entró): escoge la factura que te pagaron.</li>
+        <li><b class="ui">Depósito…</b> (dinero que entró que no es de una factura): escoge qué es, por ejemplo otro ingreso, un préstamo o dinero que pusiste tú.</li>
+        <li><b class="ui">Transferencia…</b>: dinero que pasó entre tus propias cuentas, por ejemplo el pago de la tarjeta desde el banco. No es gasto ni ingreso.</li>
+        <li><b class="ui">Ignorar</b>: para algo que no va en los libros del negocio.</li>
+      </ul>
+      <p>Lo que confirmas pasa a la pestaña <b class="ui">Revisados</b> con la etiqueta <b class="ui">En tus libros</b>. Si te equivocaste, búscalo ahí y pulsa <b class="ui">Deshacer</b>: vuelve a <b class="ui">Por revisar</b>.</p>
+
+      <h3>Mantenerlo al día</h3>
+      <ul>
+        <li>Los movimientos llegan solos una o varias veces al día, cuando tu banco los publica. Un cargo de hoy puede tardar de 1 a 3 días en aparecer, igual que en la app de tu banco.</li>
+        <li>Para buscar en el momento, pulsa <b class="ui">Actualizar movimientos</b>.</li>
+        <li>Cada tarjeta dice <b class="ui">Última actualización</b> con la fecha y la hora.</li>
+        <li>Si la tarjeta dice <b class="ui">Hay que volver a entrar</b> (pasa cuando cambias la contraseña del banco o el banco pide confirmar otra vez), pulsa <b class="ui">Volver a entrar</b> y repite los pasos 5 al 11. No pierdes nada.</li>
+        <li>Al cerrar el mes, en <b class="ui">Conciliación bancaria</b> pulsa <b class="ui">Traer del banco en línea</b> y la mayoría de los movimientos se marcan solos (ver el capítulo "Cuadrar con el banco").</li>
+      </ul>
+
+      <h3>Conectar PayPal</h3>
+      <p>PayPal no usa Plaid. Se conecta con dos llaves que sacas una sola vez de tu cuenta <b>PayPal Business</b> (con una cuenta personal no funciona).</p>
+      <ol class="steps">
+        <li>En tu navegador, entra a <b>developer.paypal.com</b> y pulsa <b>Log in to Dashboard</b>. Entra con el email y la contraseña de tu PayPal Business.</li>
+        <li>Pulsa <b>Apps &amp; Credentials</b>.</li>
+        <li>Arriba, cambia el interruptor de <b>Sandbox</b> a <b>Live</b>. Esto es obligatorio: con Sandbox no llegan tus ventas reales.</li>
+        <li>Pulsa <b>Create App</b>. En el nombre escribe <b>Cobalt Balance</b>, deja el tipo <b>Merchant</b> y pulsa <b>Create App</b>.</li>
+        <li>Dentro de la app, baja a <b>Features</b> (o <b>Live App Settings</b>), marca <b>Transaction search</b> y pulsa <b>Save</b>.</li>
+        <li>Arriba de la app verás <b>Client ID</b> (un texto largo) y <b>Secret</b> (pulsa <b>Show</b> para verlo). Copia cada uno.</li>
+        <li>En Cobalt Balance, en <b class="ui">Banco en línea</b>, pulsa <b class="ui">Conectar PayPal</b>. Pega el Client ID y el Secret en sus casillas y pulsa <b class="ui">Conectar</b>.</li>
+        <li>Sale el aviso <b class="ui">PayPal conectado</b> con los movimientos de los últimos 90 días. Las comisiones de PayPal se anotan aparte, así tu ganancia sale exacta.</li>
+      </ol>
+      <div class="note"><strong>Bueno saber</strong>PayPal puede tardar hasta 3 horas en mostrar un cobro nuevo. Si pasó un día y "Transaction search" no estaba marcado, el programa no recibe nada: vuelve al paso 5.</div>
+
+      <h3>Conectar Stripe</h3>
+      <p>Stripe se conecta con una <b>llave restringida de solo lectura</b>. Con ella el programa ve tus cobros, comisiones y retiros, pero no puede cobrar ni mover dinero.</p>
+      <ol class="steps">
+        <li>Entra a <b>dashboard.stripe.com</b> con tu cuenta. Arriba a la derecha, asegúrate de que <b>Test mode</b> (modo de prueba) esté <b>apagado</b>.</li>
+        <li>Pulsa <b>Developers</b> y luego <b>API keys</b>.</li>
+        <li>Pulsa <b>Create restricted key</b>. Si te pregunta para qué es, escoge la opción de darle la llave a otro programa. En el nombre escribe <b>Cobalt Balance</b>.</li>
+        <li>Verás una lista de permisos. Deja todos en <b>None</b>, menos estos dos, que van en <b>Read</b>: <b>Balance</b> y <b>Charges</b> (en algunas cuentas se llama <b>Payments</b>).</li>
+        <li>Pulsa <b>Create key</b>. Stripe puede pedirte un código o tu contraseña para confirmar.</li>
+        <li>Copia la llave. Empieza con <b>rk_live_</b>. Si empieza con <b>rk_test_</b>, estabas en modo de prueba: vuelve al paso 1.</li>
+        <li>En Cobalt Balance, en <b class="ui">Banco en línea</b>, pulsa <b class="ui">Conectar Stripe</b>, pega la llave y pulsa <b class="ui">Conectar</b>.</li>
+      </ol>
+      <div class="note warn"><strong>Tus llaves son privadas</strong>No le envíes el Secret de PayPal ni la llave de Stripe a nadie por email o WhatsApp. Pégalas solo en el programa. Se guardan cifradas y el programa no las vuelve a mostrar. Si las cambias en PayPal o Stripe, la tarjeta dirá <b class="ui">Hay que volver a entrar</b>: pulsa <b class="ui">Poner llaves nuevas</b>.</div>
+
+      <h3>Desconectar una cuenta</h3>
+      <ol class="steps">
+        <li>En <b class="ui">Banco en línea</b>, en la tarjeta del banco, PayPal o Stripe, pulsa <b class="ui">Desconectar</b>.</li>
+        <li>Confirma. Dejan de llegar movimientos nuevos. Lo que ya confirmaste sigue en tus libros.</li>
+      </ol>
+
+      <h3>Si algo no sale</h3>
+      <div class="tablewrap"><table>
+        <tr><th>Lo que ves</th><th>Qué hacer</th></tr>
+        <tr><td>"Funciona con la nube: primero conecta la sincronización"</td><td>Falta conectar la nube. Pulsa <b class="ui">Ir a Sincronización</b> y entra con tu email.</td></tr>
+        <tr><td>"En el modo práctica no se conecta el banco"</td><td>Pulsa <b class="ui">Salir del modo práctica</b>.</td></tr>
+        <tr><td>El botón <b class="ui">Conectar banco</b> está gris, o sale "El banco en línea no está activado en tu servidor"</td><td>El servicio no está activado en tu cuenta. Escribe a soporte@cobaltbalance.com.</td></tr>
+        <tr><td>La ventana de Plaid no se abrió</td><td>Pulsa <b class="ui">Abre la ventana aquí</b> en la ventana del programa. Si tampoco, permite ventanas emergentes en tu navegador.</td></tr>
+        <tr><td>"Cerraste la ventana sin conectar"</td><td>Cerraste Plaid antes de terminar. Cierra el aviso y pulsa <b class="ui">Conectar banco</b> otra vez.</td></tr>
+        <tr><td>"Se acabó el tiempo. Intenta de nuevo."</td><td>Pasaron 30 minutos. Empieza de nuevo con <b class="ui">Conectar banco</b>.</td></tr>
+        <tr><td>Mi banco no sale en el buscador</td><td>Prueba con otro nombre (el nombre completo o las siglas). Si no aparece, Plaid no lo tiene; usa la conciliación con el archivo del estado de cuenta (capítulo "Cuadrar con el banco").</td></tr>
+        <tr><td>El banco dice que mi usuario o contraseña está mal</td><td>Entra primero a la app o la página de tu banco para confirmar que funcionan. Si tu banco te bloqueó por intentos, llama al banco antes de volver a intentar.</td></tr>
+        <tr><td>No me llega el código de seguridad</td><td>Espera 2 minutos, revisa el spam y pide otro. Confirma que el banco tiene tu celular o email al día.</td></tr>
+        <tr><td>No veo un cargo de hoy</td><td>Los bancos tardan de 1 a 3 días en publicar algunos cargos. Pulsa <b class="ui">Actualizar movimientos</b> más tarde.</td></tr>
+        <tr><td>Arriba dice "Plaid en modo de prueba (sandbox)"</td><td>El servidor está en modo de prueba y no trae tus datos reales. Avisa a soporte@cobaltbalance.com.</td></tr>
+        <tr><td>Un movimiento quedó en la categoría equivocada</td><td>En <b class="ui">Revisados</b> pulsa <b class="ui">Deshacer</b>, y vuelve a anotarlo con el botón correcto.</td></tr>
+      </table></div>
+      <div class="note tip"><strong>¿Necesitas ayuda?</strong>Si te quedas en algún paso, escribe a soporte@cobaltbalance.com o llama al (787) 705-2885.</div>
     </section>
 
     <section id="conciliar">

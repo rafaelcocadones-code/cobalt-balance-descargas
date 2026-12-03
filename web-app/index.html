@@ -2541,7 +2541,8 @@ async function bankConnect(connId){
   try { window.open(r.url, '_blank', 'noopener'); } catch(e) {}
   openModal(connId ? 'Vuelve a entrar a tu banco' : 'Conecta tu banco', `<p style="margin-top:0">Se abrió una ventana segura de <b>Plaid</b> en tu navegador. Escoge tu banco y entra con tu usuario y contraseña del banco; el programa nunca los ve.</p>
     <p id="bkWait" class="row"><span class="pill p-brand">Esperando a que termines…</span></p>
-    <p class="muted" style="font-size:12.5px">¿No se abrió? <a href="${esc(r.url)}" target="_blank" rel="noopener">Abre la ventana aquí</a>. Cuando termines, vuelve a esta pantalla.</p>`, null);
+    <p class="muted" style="font-size:12.5px">¿No se abrió? <a href="${esc(r.url)}" target="_blank" rel="noopener">Abre la ventana aquí</a>. Cuando termines, vuelve a esta pantalla.</p>
+    <p class="muted" style="font-size:12.5px">¿Primera vez? <a href="manual/index.html#bancolinea" target="_blank" rel="noopener">Mira los pasos en la guía</a>.</p>`, null);
   const t0 = Date.now();
   const poll = async () => {
     if (!document.getElementById('bkWait')) return;                       // el usuario cerró la ventana de espera
@@ -2567,7 +2568,7 @@ function connectApi(provider){
       <li>Copia el <b>Client ID</b> y el <b>Secret</b> y pégalos aquí.</li>
     </ol>
     <div class="fgrid">${field('client_id','Client ID *', '', 'text', 'required autocomplete="off"')}${field('secret','Secret *', '', 'password', 'required autocomplete="off"')}</div>
-    <p class="muted" style="font-size:12.5px">Cobalt Balance solo usa estas llaves para <b>leer</b> tus transacciones y tu balance. Se guardan cifradas en el servidor y el programa no las vuelve a mostrar. Si algún día las cambias en PayPal, pega las nuevas aquí. PayPal puede tardar hasta 3 horas en mostrar un cobro nuevo.</p>` : `
+    <p class="muted" style="font-size:12.5px">Cobalt Balance solo usa estas llaves para <b>leer</b> tus transacciones y tu balance. Se guardan cifradas en el servidor y el programa no las vuelve a mostrar. Si algún día las cambias en PayPal, pega las nuevas aquí. PayPal puede tardar hasta 3 horas en mostrar un cobro nuevo.</p><p class="muted" style="font-size:12.5px"><a href="manual/index.html#bancolinea" target="_blank" rel="noopener">Ver los pasos con más detalle en la guía</a></p>` : `
     <p style="margin-top:0">Se hace una sola vez, con una llave de <b>solo lectura</b>:</p>
     <ol style="margin:0 0 12px;padding-left:20px;line-height:1.6">
       <li>Entra a <b>dashboard.stripe.com</b> → <b>Developers</b> → <b>API keys</b>.</li>
@@ -2576,7 +2577,7 @@ function connectApi(provider){
       <li>Copia la llave (empieza con <b>rk_live_</b>) y pégala aquí.</li>
     </ol>
     <div class="fgrid">${field('secret','Llave restringida *', '', 'password', 'required autocomplete="off" placeholder="rk_live_…"')}</div>
-    <p class="muted" style="font-size:12.5px">Con esa llave el programa solo puede <b>ver</b> tus cobros, comisiones y retiros; no puede cobrar ni mover dinero. Se guarda cifrada en el servidor.</p>`,
+    <p class="muted" style="font-size:12.5px">Con esa llave el programa solo puede <b>ver</b> tus cobros, comisiones y retiros; no puede cobrar ni mover dinero. Se guarda cifrada en el servidor.</p><p class="muted" style="font-size:12.5px"><a href="manual/index.html#bancolinea" target="_blank" rel="noopener">Ver los pasos con más detalle en la guía</a></p>`,
   (data, f) => {
     const btn = f.querySelector('footer .pri'); if (btn) { btn.disabled = true; btn.textContent = 'Conectando…'; }
     bankCall(Object.assign({ action:'conectar_api', provider }, data)).then(async r => {
@@ -2597,7 +2598,7 @@ function bankMap(connRecId, plaidAcc, gl){
 VIEWS.banco = tab => {
   setTitle('Banco en línea'); tab = tab || 'revisar';
   if (Practice.on) return `<div class="card"><h3>Banco en línea</h3><p>En el modo práctica no se conecta el banco. Sal del modo práctica para usarlo con tus datos reales.</p><button class="btn" onclick="Practice.exit()">Salir del modo práctica</button></div>`;
-  if (!Sync.ready()) return `<div class="card"><h3>Conecta tu banco</h3><p>Con el banco en línea, los movimientos de tu cuenta y tu tarjeta llegan solos todos los días, sin bajar archivos. Tú solo los revisas y los confirmas.</p><p class="muted">Funciona con la nube: primero conecta la sincronización.</p><button class="btn pri" onclick="go('#/ajustes/sync')">Ir a Sincronización</button></div>`;
+  if (!Sync.ready()) return `<div class="card"><h3>Conecta tu banco</h3><p>Con el banco en línea, los movimientos de tu cuenta y tu tarjeta llegan solos todos los días, sin bajar archivos. Tú solo los revisas y los confirmas.</p><p class="muted">Funciona con la nube: primero conecta la sincronización.</p><div class="row"><button class="btn pri" onclick="go('#/ajustes/sync')">Ir a Sincronización</button><a class="btn" href="manual/index.html#bancolinea" target="_blank" rel="noopener" title="Abre la guía paso a paso para conectar tu banco, PayPal y Stripe">${icon('book', 16)} ¿Cómo se hace?</a></div></div>`;
   feedAfterModal();
   const conns = all('bankconns');
   // Asignación inicial sugerida: la primera cuenta de cheques al Banco y la primera tarjeta a Tarjeta de crédito
@@ -2621,7 +2622,7 @@ VIEWS.banco = tab => {
       ` <button class="btn link sm" onclick="feedMark('${t.id}',{status:'ignored'});render()">Ignorar</button>`; };
   return `${notReady ? `<div class="card" style="margin-bottom:16px;background:var(--warn-soft);border-color:#f3d9a4"><b>El banco en línea no está activado en tu servidor.</b> ${cfg.error ? esc(cfg.error) : 'Falta configurar Plaid (ver LEEME.md → Banco en línea).'}</div>` : ''}
   <div class="row" style="margin-bottom:14px"><span class="muted">${cfg?.env === 'sandbox' ? '<span class="pill p-warn">Plaid en modo de prueba (sandbox)</span>' : ''}</span><span class="spacer"></span>
-    ${conns.length ? '<button class="btn" onclick="bankSync()">Actualizar movimientos</button>' : ''}<button class="btn" onclick="connectApi('paypal')" ${apiOff ? 'disabled' : ''}>Conectar PayPal</button><button class="btn" onclick="connectApi('stripe')" ${apiOff ? 'disabled' : ''}>Conectar Stripe</button><button class="btn pri" onclick="bankConnect()" ${plaidOff ? 'disabled title="Falta configurar Plaid en el servidor"' : ''}>${icon('bank', 16)} Conectar banco</button></div>
+    <a class="btn" href="manual/index.html#bancolinea" target="_blank" rel="noopener" title="Abre la guía paso a paso para conectar tu banco, PayPal y Stripe">${icon('book', 16)} ¿Cómo se hace?</a>${conns.length ? '<button class="btn" onclick="bankSync()">Actualizar movimientos</button>' : ''}<button class="btn" onclick="connectApi('paypal')" ${apiOff ? 'disabled' : ''}>Conectar PayPal</button><button class="btn" onclick="connectApi('stripe')" ${apiOff ? 'disabled' : ''}>Conectar Stripe</button><button class="btn pri" onclick="bankConnect()" ${plaidOff ? 'disabled title="Falta configurar Plaid en el servidor"' : ''}>${icon('bank', 16)} Conectar banco</button></div>
   ${conns.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:16px">${conns.map(c => `<div class="card">
     <div class="row" style="margin-bottom:8px"><b style="font-size:15px">${esc(c.institution)}</b>${c.status === 'ok' ? '<span class="pill p-ok">Conectado</span>' : c.status === 'login_required' ? '<span class="pill p-warn">Hay que volver a entrar</span>' : `<span class="pill p-bad">${esc(c.error || 'Error')}</span>`}<span class="spacer"></span>
       ${c.status === 'login_required' ? ((c.accounts || []).some(a => ['paypal','stripe'].includes(a.type)) ? `<button class="btn sm pri" onclick="connectApi('${(c.accounts || [])[0].type}')">Poner llaves nuevas</button>` : `<button class="btn sm pri" onclick="bankConnect('${c.connectionId}')">Volver a entrar</button>`) : ''}<button class="btn link sm danger" onclick="bankDisconnect('${c.connectionId}')">Desconectar</button></div>
