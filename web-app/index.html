@@ -796,6 +796,8 @@ let LIC = null, LIC_INFO = null;
 const APP_VERSION = '1.7.0';
 const APP_RELEASE = '2026-11-28';   // fecha de salida de esta versión
 const TRIAL_DAYS = 30, GRACE_DAYS = 7;
+/* Prueba por invitación (app.cobaltbalance.com/invitados): con usuario y contraseña, sin límite de días y con burbuja de comentarios */
+const INVITED = !window.desktop && /^\/invitados(\/|$)/.test(location.pathname);
 const PLANS = {
   basico:  { label:'Básico',  users:1,  emps:5,  multi:false, ai:false },
   negocio: { label:'Negocio', users:3,  emps:25, multi:false, ai:false },
@@ -881,6 +883,7 @@ function trialStart(){
 /* Qué puede hacer el programa ahora: licensed | grace | trial | locked (solo ver) */
 function access(){
   if (Practice.on) return { mode:'practice', lim:PLANS.pro };
+  if (INVITED) return { mode:'invited', lim:PLANS.empresa };
   if (LIC) return { mode:LIC.grace ? 'grace' : 'licensed', lim:LIC };
   const left = TRIAL_DAYS - daysBetween(trialStart(), today());
   if (left > 0) return { mode:'trial', left, lim:PLANS.pro };
@@ -896,6 +899,7 @@ function licenseLocked(kind){ if (kind === 'settings' || Practice.on) return fal
 const upgradeMsg = what => `${what} viene en los paquetes Pro y Empresa. Cámbiate de paquete en cobaltbalance.com/comprar.`;
 function accessBar(){
   const a = access();
+  if (a.mode === 'invited') return `<div class="pbar">${icon('learn', 18)}<span><b>Acceso de invitado:</b> pruébalo sin límite de días, con todas las funciones. Lo que escribas se guarda solo en este navegador. ¿Ves algo que arreglar? Usa el botón <b>Comentarios</b> abajo a la derecha.</span></div>`;
   if (a.mode === 'trial') return `<div class="pbar">${icon('learn', 18)}<span><b>Prueba gratis:</b> te ${a.left === 1 ? 'queda 1 día' : 'quedan ' + a.left + ' días'} con todas las funciones del paquete Pro.</span><span class="spacer"></span><a class="btn sm pri" href="${buyUrl()}" onclick="Buy.watch()" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
   if (a.mode === 'grace') return `<div class="pbar">${icon('learn', 18)}<span><b>Tu licencia venció el ${fdate(LIC.exp)}.</b> Tienes hasta el ${fdate(addDays(LIC.exp, GRACE_DAYS))} para renovarla antes de que el programa quede en modo solo ver.</span><span class="spacer"></span><button class="btn sm" onclick="go('#/ajustes/marca')">Renovar</button></div>`;
   if (a.mode === 'locked') return `<div class="pbar">${icon('learn', 18)}<span><b>Modo solo ver.</b> ${esc(lockMsg())}</span><span class="spacer"></span><a class="btn sm pri" href="${buyUrl()}" onclick="Buy.watch()" target="_blank" rel="noopener">Comprar</a><button class="btn sm" onclick="go('#/ajustes/marca')">Activar licencia</button></div>`;
@@ -2951,6 +2955,39 @@ function loadDemo(){
    ========================================================= */
 const REG_URL = 'https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/registro';
 const COMPRAR_URL = 'https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/comprar';
+/* Burbuja de comentarios para invitados: lo que hay que arreglar o mejorar llega al panel de comentarios */
+const Feedback = {
+  init(){
+    if (!INVITED || document.getElementById('fbBtn')) return;
+    const css = document.createElement('style');
+    css.textContent = `#fbBtn{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:center;gap:8px;background:#0139C6;color:#fff;border:0;border-radius:99px;padding:13px 20px;font:700 15px Inter,system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(1,57,198,.7);cursor:pointer}#fbBtn:hover{background:#012fa3}
+#fbPanel{position:fixed;right:22px;bottom:84px;z-index:901;width:min(380px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -20px rgba(10,20,60,.45);padding:18px;display:none}#fbPanel.on{display:block}
+#fbPanel h4{margin:0 0 4px;font-size:17px}#fbPanel .kinds{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#fbPanel .kinds button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px inherit;cursor:pointer}#fbPanel .kinds button.sel{border-color:#0139C6;background:#eef3ff;color:#0139C6}
+#fbPanel textarea{width:100%;min-height:110px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:14px inherit}#fbPanel .row{margin-top:10px}`;
+    document.head.appendChild(css);
+    const b = document.createElement('button'); b.id = 'fbBtn'; b.type = 'button'; b.innerHTML = '💬 Comentarios'; b.onclick = () => this.toggle(); document.body.appendChild(b);
+    const p = document.createElement('div'); p.id = 'fbPanel'; p.innerHTML = `<h4>¿Qué arreglarías o cambiarías?</h4><div class="muted" style="font-size:13px">Tu crítica nos ayuda muchísimo. Se envía con la pantalla en la que estás.</div>
+      <div class="kinds">${[['error','Algo está mal'],['mejora','Mejora'],['falta','Le falta algo'],['comentario','Comentario']].map(([k, t], i) => `<button type="button" data-k="${k}" class="${i ? '' : 'sel'}">${t}</button>`).join('')}</div>
+      <textarea id="fbText" maxlength="4000" placeholder="Ej.: en la factura, el IVU municipal debería salir antes del estatal…"></textarea>
+      <div class="row"><span class="muted" id="fbWhere" style="font-size:12px"></span><span class="spacer"></span><button type="button" class="btn" onclick="Feedback.toggle(false)">Cerrar</button><button type="button" class="btn pri" id="fbSend" onclick="Feedback.send()">Enviar</button></div>`;
+    p.querySelectorAll('.kinds button').forEach(x => x.onclick = () => { p.querySelectorAll('.kinds button').forEach(y => y.classList.toggle('sel', y === x)); });
+    document.body.appendChild(p);
+  },
+  toggle(on){ const p = document.getElementById('fbPanel'); const v = on === undefined ? !p.classList.contains('on') : on; p.classList.toggle('on', v); if (v) { document.getElementById('fbWhere').textContent = 'Pantalla: ' + (document.querySelector('#title, h1')?.textContent || location.hash || 'Inicio').trim().slice(0, 60); setTimeout(() => document.getElementById('fbText').focus(), 50); } },
+  async send(){
+    const t = document.getElementById('fbText'), btn = document.getElementById('fbSend'); const texto = t.value.trim();
+    if (texto.length < 3) return toast('Escribe tu comentario primero.');
+    const tipo = document.querySelector('#fbPanel .kinds button.sel')?.dataset.k || 'comentario';
+    btn.disabled = true; btn.textContent = 'Enviando…';
+    try {
+      const r = await fetch('/api/comentario', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ tipo, texto, pantalla:(document.querySelector('#title, h1')?.textContent || '').trim().slice(0, 80), ruta:location.hash || '#/', version:APP_VERSION, navegador:navigator.userAgent.slice(0, 160) }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      t.value = ''; this.toggle(false); toast('¡Gracias! Recibimos tu comentario.');
+    } catch(e) { toast('No se pudo enviar. Revisa tu internet y trata otra vez.'); }
+    btn.disabled = false; btn.textContent = 'Enviar';
+  }
+};
+
 const Reg = {
   get(k){ try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} },
@@ -2966,8 +3003,8 @@ const Reg = {
     if (pend) { try { await this.send(Object.assign({ accion:'registrar' }, JSON.parse(pend))); this.set('cb_reg_pending', ''); this.set('cb_reg_sent', '1'); } catch(e) { return; } }
     if (this.get('cb_reg_seen') !== today()) { try { await this.send({ accion:'visto' }); this.set('cb_reg_seen', today()); } catch(e) {} }
   },
-  needed(){ return !this.get('cb_reg_done') && !LIC && !Practice.on; },
-  start(){ if (this.needed()) this.form(); else { this.flush(); setTimeout(() => Tour.start(), 800); } },
+  needed(){ return !this.get('cb_reg_done') && !LIC && !Practice.on && !INVITED; },
+  start(){ if (INVITED) { setTimeout(() => Tour.start(), 800); return; } if (this.needed()) this.form(); else { this.flush(); setTimeout(() => Tour.start(), 800); } },
   form(){
     const el = document.createElement('div'); el.className = 'modal-bg'; el.style.zIndex = 70; el.id = 'regModal';
     el.innerHTML = `<form class="modal" style="width:min(520px,100%)" id="regForm"><header>${COBALT_ICON.replace('<svg ', '<svg width="26" height="26" style="margin-right:10px" ')}Empieza tu prueba gratis de ${TRIAL_DAYS} días</header>
@@ -3234,6 +3271,7 @@ const Tour = {
   Sync.run();
   Reg.start();
   Buy.resume();
+  Feedback.init();
 })();
 </script>
 </body>

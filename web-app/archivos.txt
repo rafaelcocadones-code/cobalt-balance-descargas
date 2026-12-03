@@ -1,4 +1,5 @@
 archivos.txt
+comentarios.html
 icon.png
 index.html
 manual/banco.jpg

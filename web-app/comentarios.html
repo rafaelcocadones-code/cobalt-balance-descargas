@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Comentarios de invitados · Cobalt Balance</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f6fb;color:#0b1430}
+header{background:#0139C6;color:#fff;padding:22px 28px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:980px;margin:0 auto;padding:22px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.bar button{border:1.5px solid #d6dcea;background:#fff;border-radius:99px;padding:7px 14px;font:600 13px inherit;cursor:pointer}.bar button.sel{border-color:#0139C6;background:#eef3ff;color:#0139C6}
+.bar .sp{flex:1}.bar a{color:#0139C6;font-weight:600}
+.c{background:#fff;border:1px solid #e3e7f1;border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.c .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#56607a}
+.pill{border-radius:99px;padding:3px 10px;font-weight:700;font-size:12px}.error{background:#fde8e8;color:#b42318}.mejora{background:#e7f0ff;color:#0139C6}.falta{background:#fff4e0;color:#a15c00}.comentario{background:#eef1f6;color:#4b5675}
+.c p{margin:10px 0 0;white-space:pre-wrap;font-size:15.5px}.empty{text-align:center;color:#56607a;padding:50px}
+</style></head><body>
+<header><h1>Comentarios de invitados</h1><p>Lo que las personas invitadas a probar Cobalt Balance dicen que hay que arreglar o mejorar.</p></header>
+<main><div class="bar" id="bar"></div><div id="list"><div class="empty">Cargando…</div></div></main>
+<script>
+const T = { error:'Algo está mal', mejora:'Mejora', falta:'Le falta algo', comentario:'Comentario' };
+let all = [], f = '';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+function draw(){
+  const users = [...new Set(all.map(c => c.usuario))];
+  document.getElementById('bar').innerHTML = [['', 'Todos (' + all.length + ')'], ...Object.entries(T).map(([k, t]) => [k, t + ' (' + all.filter(c => c.tipo === k).length + ')'])].map(([k, t]) => `<button class="${f === k ? 'sel' : ''}" onclick="f='${k}';draw()">${t}</button>`).join('') + `<span class="sp"></span><span style="font-size:13px;color:#56607a">De: ${users.map(esc).join(', ') || '—'}</span><a href="/invitados/">Ir al programa</a>`;
+  const rows = all.filter(c => !f || c.tipo === f);
+  document.getElementById('list').innerHTML = rows.length ? rows.map(c => `<div class="c"><div class="top"><span class="pill ${esc(c.tipo)}">${esc(T[c.tipo] || c.tipo)}</span><b>${esc(c.usuario)}</b><span>${new Date(c.fecha).toLocaleString('es-PR', { dateStyle:'medium', timeStyle:'short' })}</span><span>· ${esc(c.pantalla || c.ruta)}</span><span>· v${esc(c.version)}</span></div><p>${esc(c.texto)}</p></div>`).join('') : '<div class="empty">Todavía no hay comentarios.</div>';
+}
+fetch('/api/comentarios', { cache:'no-store' }).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); all = d.comentarios || []; draw(); })
+  .catch(e => { document.getElementById('list').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
+</script></body></html>
