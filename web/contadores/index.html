@@ -66,7 +66,7 @@ form.f .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}form.f 
 
 <h2>Cómo funciona</h2>
 <ol>
-<li><b>Regístrate gratis</b> abajo. Al instante recibes tu código de Contador Aliado (empieza con COB-CPA) y tu enlace.</li>
+<li><b>Regístrate gratis</b> abajo. Al instante recibes tu código de Contador Aliado (empieza con COB-CPA), tu enlace y tu acceso para probar el programa en app.cobaltbalance.com.</li>
 <li><b>Recomiéndalo a tus clientes.</b> Cuando compren su licencia con tu enlace, o pongan tu código al pagar, quedan a nombre de tu firma.</li>
 <li><b>Entra a sus cuentas gratis.</b> Tus clientes te invitan como contador en el programa (no cuentas como usuario) y trabajas sus libros desde ahí.</li>
 <li><b>Cobra cada mes.</b> Te pagamos por PayPal o depósito directo cuando el pago de cada cliente tiene 30 días.</li>
@@ -85,7 +85,7 @@ form.f .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}form.f 
 <ul>
 <li><b>Licencia Pro gratis</b> para tu propia oficina cuando tengas 3 clientes activos.</li>
 <li><b>Directorio de Contadores Aliados:</b> los negocios que usen Cobalt Balance sin contador podrán encontrarte en cobaltbalance.com.</li>
-<li>Acceso de prueba sin límite de días para que conozcas el programa a fondo.</li>
+<li>Acceso de prueba sin límite de días en app.cobaltbalance.com, con tu usuario y contraseña al registrarte, para que conozcas el programa a fondo.</li>
 <li>Tu propia página para ver tus clientes y tus comisiones: <a href="/contadores/cuenta/">Mi cuenta de Contador Aliado</a>.</li>
 </ul>
 
@@ -141,7 +141,11 @@ $('f').addEventListener('submit', async (e) => {
       <div class="code">${esc(j.codigo)}</div>
       <p>Tu enlace para compartir:<br><b style="word-break:break-all">${esc(link)}</b></p>
       <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="cp">Copiar enlace</button><a class="btn line" href="/contadores/cuenta/">Ver mi cuenta</a></p>
-      <p style="margin:0;font-size:14.5px">Guarda tu código. Para ver tus clientes y comisiones entras con tu código y tu email. Te escribiremos para coordinar tu acceso de prueba.</p></div>`;
+      ${j.clave ? `<div style="background:#fff;border-radius:14px;padding:16px 18px;margin:14px 0"><b>Tu acceso para probar Cobalt Balance</b> (sin límite de días):<br>
+        Dirección: <a href="https://app.cobaltbalance.com/invitados/" target="_blank"><b>app.cobaltbalance.com/invitados</b></a><br>
+        Usuario: <b>${esc(j.codigo)}</b><br>Contraseña: <b style="font-family:monospace;font-size:17px">${esc(j.clave)}</b><br>
+        <span style="font-size:14px">Guárdala ahora: por seguridad no la volvemos a mostrar. Abajo a la derecha del programa está el botón de Comentarios para dejarnos tu crítica.</span></div>` : `<p>Si perdiste tu contraseña de prueba, escríbenos a <a href="mailto:soporte@cobaltbalance.com">soporte@cobaltbalance.com</a> y te damos una nueva.</p>`}
+      <p style="margin:0;font-size:14.5px">Guarda tu código. Para ver tus clientes y comisiones entras con tu código y tu email.</p></div>`;
     $('cp').onclick = () => navigator.clipboard.writeText(link).then(() => { $('cp').textContent = '¡Copiado!'; });
     $('done').scrollIntoView({ behavior:'smooth', block:'start' });
   } catch (x) { $('err').textContent = 'No se pudo registrar: ' + x.message; }

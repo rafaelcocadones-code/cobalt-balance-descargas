@@ -86,6 +86,7 @@ async function load(codigo, email){
   <div class="k"><b>${money(j.ganado)}</b><span>${desc ? 'en descuentos para tus clientes' : 'ganado en total'}</span></div>
   <div class="k"><b>${money(desc ? 0 : j.por_pagar)}</b><span>${desc ? 'tu firma escogió descuento para sus clientes' : 'por pagarte (pagos con más de 30 días)'}</span></div></div>
   ${j.clientes.length ? `<table class="t"><tr><th>Cliente</th><th>Paquete</th><th>Estado</th><th>Pagos</th><th>${desc ? 'Descuento' : 'Comisión'}</th></tr>${j.clientes.map((c) => `<tr><td>${esc(c.negocio)}</td><td>${P[c.paquete] || esc(c.paquete)} ${T[c.tipo] || ''}</td><td>${esc(c.estado)}</td><td>${c.pagos}</td><td>${money(c.ganado)}</td></tr>`).join('')}</table>` : '<div class="box"><p>Todavía no tienes clientes. Comparte tu enlace con ellos y aparecerán aquí cuando compren su licencia.</p></div>'}
+  <p><a class="btn" href="https://app.cobaltbalance.com/invitados/" target="_blank">Abrir Cobalt Balance (prueba)</a> <span style="font-size:14px;color:var(--mute)">Usuario: ${esc(j.codigo)} y tu contraseña de prueba.</span></p>
   <p style="font-size:14.5px;color:var(--mute)">Ya cobrado: ${money(j.pagado)}. ¿Algo no cuadra? Escríbenos a <a href="mailto:ventas@cobaltbalance.com">ventas@cobaltbalance.com</a>.</p>
   <p><button class="btn line" type="button" onclick="sessionStorage.removeItem('cpa');location.reload()">Salir</button></p>`;
 }

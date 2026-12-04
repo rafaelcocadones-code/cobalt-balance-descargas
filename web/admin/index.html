@@ -158,8 +158,19 @@ function cpaTable(){
       <td>${money(c.ganado)}</td><td><b>${money(c.por_pagar)}</b>${desc ? '<div class="muted">Descuento: devolver a sus clientes</div>' : ''}<div class="muted">Ya pagado: ${money(c.pagado)}</div></td>
       <td>${desc ? 'Descuento' : esc(c.pago) + (c.pago_dato ? '<div class="muted">' + esc(c.pago_dato) + '</div>' : '')}</td>
       <td class="wrap">${esc(c.contacto)}<div class="muted"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a> ${esc(c.telefono || '')}</div></td>
-      <td>${c.por_pagar > 0 ? `<button class="btn line" onclick="cpaPagado('${esc(c.codigo)}', ${c.por_pagar})">Marcar pagado</button>` : ''}</td></tr>`;
+      <td>${c.por_pagar > 0 ? `<button class="btn line" onclick="cpaPagado('${esc(c.codigo)}', ${c.por_pagar})">Marcar pagado</button>` : ''}<button class="btn line" style="margin-top:6px" onclick="cpaClave('${esc(c.codigo)}')">Nueva contraseña de prueba</button></td></tr>`;
   }).join('')}</tbody></table><p class="note">La comisión se calcula con las ventas que trajeron el código de la firma: 20% de cada pago mensual o anual y 15% de las permanentes. "Por pagar" cuenta solo pagos con más de 30 días. Las renovaciones de actualizaciones (10%) se pagan aparte.</p>`;
+}
+async function cpaClave(codigo){
+  if (!confirm('¿Crear una contraseña nueva de prueba para ' + codigo + '? La anterior deja de servir.')) return;
+  try { const j = await cpaCall({ accion:'nueva_clave', codigo }); prompt('Contraseña nueva para ' + codigo + ' (cópiala y envíasela):', j.clave); } catch(e) { alertBox(e.message); }
+}
+const TIPO = { error:['p-bad','Algo está mal'], mejora:['p-co','Mejora'], falta:['p-warn','Le falta algo'], comentario:['p-mute','Comentario'] };
+function comTable(){
+  const rows = (DATA.comentarios || []).filter(c => !q || JSON.stringify([c.usuario, c.firma, c.texto, c.pantalla]).toLowerCase().includes(q));
+  if (!rows.length) return '<div class="empty">Todavía no hay comentarios de los invitados. Llegan desde el botón Comentarios de app.cobaltbalance.com/invitados.</div>';
+  return `<table><thead><tr><th>Fecha</th><th>De</th><th>Tipo</th><th>Comentario</th><th>Pantalla</th></tr></thead><tbody>${rows.map(c => { const t = TIPO[c.tipo] || TIPO.comentario;
+    return `<tr><td>${fdate(c.created_at)}<div class="muted">${ago(c.created_at)}</div></td><td class="wrap"><b>${esc(c.firma || c.usuario)}</b>${c.firma ? `<div class="muted">${esc(c.usuario)}</div>` : ''}</td><td><span class="pill ${t[0]}">${t[1]}</span></td><td class="wrap" style="white-space:pre-wrap;max-width:460px">${esc(c.texto)}</td><td class="wrap">${esc(c.pantalla || c.ruta || '')}<div class="muted">v${esc(c.version || '')}</div></td></tr>`; }).join('')}</tbody></table>`;
 }
 async function cpaPagado(codigo, monto){
   const v = prompt('¿Cuánto le pagaste a ' + codigo + '?', String(monto)); if (!v) return;
@@ -193,11 +204,11 @@ function draw(){
       <div class="kpi"><small>Con licencia</small><b style="color:var(--ok)">${k.clientes}</b></div>
       <div class="kpi"><small>Empresas en la nube</small><b>${k.nube}</b></div>
       <div class="kpi"><small>Ventas en línea (total)</small><b>$${(DATA.ventas || []).reduce((t, v) => t + Number(v.monto || 0), 0).toLocaleString('en-US', { maximumFractionDigits:0 })}</b></div></div>
-    <div class="tabs" id="vt"><button data-v="pruebas" aria-pressed="${view === 'pruebas'}">Pruebas y clientes</button><button data-v="ventas" aria-pressed="${view === 'ventas'}">Ventas</button><button data-v="orgs" aria-pressed="${view === 'orgs'}">Empresas en la nube</button><button data-v="cpa" aria-pressed="${view === 'cpa'}">Contadores aliados (${(DATA.contadores || []).length})</button></div>
+    <div class="tabs" id="vt"><button data-v="pruebas" aria-pressed="${view === 'pruebas'}">Pruebas y clientes</button><button data-v="ventas" aria-pressed="${view === 'ventas'}">Ventas</button><button data-v="orgs" aria-pressed="${view === 'orgs'}">Empresas en la nube</button><button data-v="cpa" aria-pressed="${view === 'cpa'}">Contadores aliados (${(DATA.contadores || []).length})</button><button data-v="com" aria-pressed="${view === 'com'}">Comentarios (${(DATA.comentarios || []).length})</button></div>
     <div class="bar"><input id="q" type="search" placeholder="Buscar por negocio, nombre, email, teléfono o pueblo" value="${esc(q)}">
       ${view === 'pruebas' ? `<select id="f">${F.map(([v,t]) => `<option value="${v}" ${v === filt ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn line" id="csv">Descargar CSV</button>` : ''}
       ${view === 'ventas' ? '<button class="btn line" id="plans">Activar pago mensual en PayPal</button>' : ''}<button class="btn line" id="re">Actualizar</button></div>
-    <div class="box">${view === 'pruebas' ? pruebasTable() : view === 'ventas' ? ventasTable() : view === 'cpa' ? cpaTable() : orgsTable()}</div>
+    <div class="box">${view === 'pruebas' ? pruebasTable() : view === 'ventas' ? ventasTable() : view === 'cpa' ? cpaTable() : view === 'com' ? comTable() : orgsTable()}</div>
     <p class="note">Actualizado ${new Date(DATA.ahora).toLocaleString('es-PR')} · "Sin registro" son programas que se usaron pero la persona no llenó sus datos (versiones antes de la 1.5.1 o personas con licencia).</p>`;
   document.querySelectorAll('#vt button').forEach(b => b.onclick = () => { view = b.dataset.v; draw(); });
   const qi = document.getElementById('q'); qi.oninput = () => { q = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; draw(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -211,7 +222,7 @@ async function load(){
   if (!ss.get('cbt')) return loginView();
   document.getElementById('who').textContent = ss.get('cbe'); document.getElementById('out').hidden = false;
   if (!DATA) app.innerHTML = '<div class="empty">Cargando…</div>';
-  try { DATA = await call({ accion:'datos' }); try { DATA.contadores = (await cpaCall({ accion:'admin_datos' })).contadores; } catch(e) { DATA.contadores = []; } draw(); }
+  try { DATA = await call({ accion:'datos' }); try { DATA.contadores = (await cpaCall({ accion:'admin_datos' })).contadores; } catch(e) { DATA.contadores = []; } try { DATA.comentarios = (await cpaCall({ accion:'comentarios' })).comentarios; } catch(e) { DATA.comentarios = []; } draw(); }
   catch(e) { if (e.status === 401 || e.status === 403) { ss.del('cbt'); ss.del('cbr'); loginView('Entra de nuevo.'); } else app.innerHTML = `<div class="empty">No pude cargar los datos: ${esc(e.message)}</div>`; }
 }
 document.getElementById('out').onclick = () => { ['cbt','cbr','cbe'].forEach(ss.del); DATA = null; loginView(); };
