@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa de Contadores Aliados — Cobalt Balance</title>
+<meta name="description" content="Firmas de contabilidad: recomienda Cobalt Balance a tus clientes, entra gratis a sus cuentas y gana 20% de lo que paguen mientras sigan activos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Crect width=%27256%27 height=%27256%27 rx=%2754%27 fill=%27%230139C6%27/%3E%3Cpath fill=%27%23fff%27 d=%27M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070c1f);--soft:light-dark(#f3f6fd,#0d1430);--line:light-dark(#dfe5f3,#1f2a52);--ink:light-dark(#0b1430,#eef2ff);--mute:light-dark(#4b5675,#a6b0d0);--card:light-dark(#fff,#101a3c);--co:#0139C6;--deep:#061646;--lime:#C8F169}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Inter,system-ui,sans-serif}
+h1,h2,.brand{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em}
+nav{background:var(--deep);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,18px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;text-decoration:none;color:#fff}.brand svg{width:34px;height:34px}.brand span{color:#8fb0ff}
+nav .back{margin-left:auto;color:#d6e1ff;text-decoration:none;font-weight:500}
+.hero{background:linear-gradient(160deg,var(--co),#0a2a8a 60%,var(--deep));color:#fff;padding:clamp(40px,5vw,72px) max(5vw,18px)}
+.hero .in,main{max-width:820px;margin:0 auto}
+.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800}
+.hero p{color:#d6e1ff;margin:0;font-size:18px}
+.upd{display:inline-block;margin-top:16px;background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-size:14px;color:#e6edff}
+main{padding:clamp(32px,4vw,56px) max(5vw,18px) 64px;box-sizing:content-box}
+.box p{margin:0 0 8px}
+main h2{font-size:clamp(22px,2.4vw,27px);margin:38px 0 10px;font-weight:800}
+main p,main li{color:var(--ink)}main ul{padding-left:22px}main li{margin:6px 0}
+main a{color:var(--co);font-weight:600}@media(prefers-color-scheme:dark){main a{color:#8fb0ff}}
+.box{background:var(--soft);border:1.5px solid var(--line);border-radius:18px;padding:20px 24px;margin:22px 0}
+.box p:last-child{margin-bottom:0}
+.legalnav{border-top:1.5px solid var(--line);margin-top:48px;padding-top:20px;font-size:15px;color:var(--mute)}
+.legalnav a{color:var(--mute);font-weight:500}.legalnav a[aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:4px}
+footer{background:var(--deep);color:#b8c7f5;padding:30px max(5vw,18px);font-size:14px;text-align:center}footer a{color:#fff}
+</style>
+<style>
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}@media(max-width:760px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.k{background:var(--soft);border:1.5px solid var(--line);border-radius:16px;padding:18px}.k b{display:block;font:800 34px Outfit;color:var(--co);line-height:1.1}@media(prefers-color-scheme:dark){.k b{color:#8fb0ff}}.k span{font-size:15px;color:var(--mute)}
+table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:15.5px}table.t th,table.t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}table.t th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:var(--soft);border:1.5px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);margin-top:16px}@media(max-width:620px){form.f{grid-template-columns:minmax(0,1fr)}}
+form.f label{display:grid;gap:6px;font-weight:600;font-size:15px}form.f .full{grid-column:1/-1}
+form.f input,form.f select{font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+form.f .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}form.f .chk input{width:auto;margin-top:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;border:0;cursor:pointer;background:var(--co);color:#fff;text-decoration:none}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.err{color:#dc2626;min-height:22px;margin:0}.ok{background:#eafbe7;border:1.5px solid #9be08f;border-radius:18px;padding:22px;color:#0b1430}
+.code{font:800 30px Outfit;letter-spacing:.04em;background:#fff;border-radius:12px;padding:8px 16px;display:inline-block;margin:6px 0;color:#0139C6}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="54" fill="#0139C6"/><path fill="#fff" d="M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z"/><path fill="#fff" d="M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z"/></svg>Cobalt <span>Balance</span></a>
+  <a class="back" href="/">← Volver al inicio</a>
+</div></nav>
+<header class="hero"><div class="in"><h1>Programa de Contadores Aliados</h1><p>Para firmas de contabilidad en Puerto Rico. Recomienda Cobalt Balance a tus clientes, trabaja sus libros gratis y gana una comisión cada mes.</p><span class="upd">Última actualización: 3 de diciembre de 2026</span></div></header>
+<main>
+
+<div class="box"><p><b>En corto:</b> recomienda Cobalt Balance a tus clientes y gana <b>20% de lo que paguen mientras sigan activos</b>. Tú entras gratis a la cuenta de cada cliente, y tu firma recibe los libros más ordenados.</p></div>
+
+<div class="grid3">
+<div class="k"><b>20%</b><span>de cada pago mensual o anual de tus clientes, mientras sigan activos</span></div>
+<div class="k"><b>15%</b><span>de cada licencia permanente, y 10% de cada renovación de actualizaciones</span></div>
+<div class="k"><b>Gratis</b><span>tu acceso a la cuenta de cada cliente, y una licencia Pro para tu oficina con 3 clientes activos</span></div>
+</div>
+
+<h2>Cómo funciona</h2>
+<ol>
+<li><b>Regístrate gratis</b> abajo. Al instante recibes tu código de Contador Aliado (empieza con COB-CPA) y tu enlace.</li>
+<li><b>Recomiéndalo a tus clientes.</b> Cuando compren su licencia con tu enlace, o pongan tu código al pagar, quedan a nombre de tu firma.</li>
+<li><b>Entra a sus cuentas gratis.</b> Tus clientes te invitan como contador en el programa (no cuentas como usuario) y trabajas sus libros desde ahí.</li>
+<li><b>Cobra cada mes.</b> Te pagamos por PayPal o depósito directo cuando el pago de cada cliente tiene 30 días.</li>
+</ol>
+
+<h2>Ejemplo</h2>
+<table class="t"><tr><th>Clientes de tu firma</th><th>Paquete</th><th>Tu comisión</th></tr>
+<tr><td>5 clientes</td><td>Negocio mensual ($59.90)</td><td><b>$59.90 al mes</b></td></tr>
+<tr><td>10 clientes</td><td>Básico anual ($299)</td><td><b>$598 al año</b></td></tr>
+<tr><td>3 clientes</td><td>Pro permanente ($2,249)</td><td><b>$1,012.05 una vez</b></td></tr></table>
+
+<h2>¿Tu firma no acepta comisiones?</h2>
+<p>Algunas firmas tienen reglas éticas sobre comisiones de sus clientes. Si es tu caso, escoge <b>"Descuento para mis clientes"</b> al registrarte: en vez de pagarte a ti, tus clientes reciben de vuelta un <b>15% de lo que paguen</b>. Igual recibes tu acceso gratis y la licencia Pro.</p>
+
+<h2>Más beneficios</h2>
+<ul>
+<li><b>Licencia Pro gratis</b> para tu propia oficina cuando tengas 3 clientes activos.</li>
+<li><b>Directorio de Contadores Aliados:</b> los negocios que usen Cobalt Balance sin contador podrán encontrarte en cobaltbalance.com.</li>
+<li>Acceso de prueba sin límite de días para que conozcas el programa a fondo.</li>
+<li>Tu propia página para ver tus clientes y tus comisiones: <a href="/contadores/cuenta/">Mi cuenta de Contador Aliado</a>.</li>
+</ul>
+
+<h2 id="registro">Regístrate gratis</h2>
+<div id="done"></div>
+<form class="f" id="f" novalidate>
+<label>Nombre de la firma<input name="firma" required maxlength="120" autocomplete="organization"></label>
+<label>Tu nombre<input name="contacto" required maxlength="120" autocomplete="name"></label>
+<label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+<label>Teléfono<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>
+<label>Pueblo<input name="pueblo" maxlength="60"></label>
+<label>¿Cómo prefieres el beneficio?<select name="modo"><option value="comision">Comisión para mi firma</option><option value="descuento">Descuento para mis clientes</option></select></label>
+<label>¿Cómo te pagamos?<select name="pago"><option value="paypal">PayPal</option><option value="deposito">Depósito directo</option></select></label>
+<label>Email de PayPal (si escogiste PayPal)<input name="pago_dato" maxlength="160"></label>
+<label class="chk full"><input type="checkbox" name="directorio" checked> Quiero aparecer en el directorio de Contadores Aliados.</label>
+<label class="chk full"><input type="checkbox" name="acepto" required> Acepto los términos del programa (abajo) y los <a href="/terminos/" target="_blank">términos de Cobalt Balance</a>.</label>
+<p class="err full" id="err"></p>
+<div class="full"><button class="btn" type="submit" id="go">Registrar mi firma</button></div>
+</form>
+<p class="muted" style="font-size:14px;color:var(--mute);margin-top:10px">Los datos de depósito directo te los pedimos por teléfono o email al momento del primer pago; no los escribas aquí.</p>
+
+<h2>Términos del programa</h2>
+<ul>
+<li>Registrarse es gratis y no obliga a nada. Puedes salir cuando quieras.</li>
+<li>Un cliente queda a nombre de tu firma cuando compra con tu enlace o tu código. Si un cliente llega por dos códigos, vale el que usó al pagar.</li>
+<li>La comisión es 20% de cada pago mensual o anual mientras el cliente siga activo, 15% de cada licencia permanente y 10% de cada renovación de actualizaciones. Se calcula sobre el precio pagado, sin impuestos.</li>
+<li>Pagamos una vez al mes, por PayPal o depósito directo, los pagos de clientes que ya tienen 30 días. Si un pago se reembolsa, no genera comisión.</li>
+<li>Con la opción de descuento, el 15% se le devuelve al cliente y la firma no recibe comisión.</li>
+<li>No se permiten anuncios engañosos, correos masivos sin permiso, ni usar tu propio código para comprar licencias para ti.</li>
+<li>Eres responsable de reportar tus ingresos por comisiones a Hacienda. Te podemos enviar el resumen anual.</li>
+<li>Podemos cambiar estos términos avisándote con 30 días. Los cambios no afectan comisiones ya ganadas.</li>
+</ul>
+
+<p class="legalnav" style="display:none"><a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos y condiciones</a> · <a href="/reembolsos/">Reembolsos y cancelaciones</a> · <a href="/accesibilidad/">Accesibilidad</a></p>
+</main>
+<footer>© 2026 Cobalt Studio LLC · Gurabo, Puerto Rico · <a href="tel:+17877052885">(787) 705-2885</a> · <a href="mailto:soporte@cobaltbalance.com">soporte@cobaltbalance.com</a> · <a href="/">cobaltbalance.com</a></footer>
+<script>
+const API = "https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/contadores";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target; $('err').textContent = '';
+  const d = Object.fromEntries(new FormData(f)); d.directorio = !!f.directorio.checked; d.acepto = !!f.acepto.checked;
+  if (!d.firma || !d.contacto || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) return $('err').textContent = 'Escribe el nombre de la firma, tu nombre y un email válido.';
+  if (!d.acepto) return $('err').textContent = 'Debes aceptar los términos del programa.';
+  $('go').disabled = true; $('go').textContent = 'Registrando…';
+  try {
+    const r = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(Object.assign({ accion:'registrar' }, d)) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Error');
+    const link = 'https://cobaltbalance.com/?ref=' + j.codigo;
+    f.style.display = 'none';
+    $('done').innerHTML = `<div class="ok"><p style="margin:0 0 6px"><b>${j.ya ? 'Tu firma ya estaba registrada.' : '¡Bienvenido al programa, ' + esc(j.firma) + '!'}</b> Tu código de Contador Aliado es:</p>
+      <div class="code">${esc(j.codigo)}</div>
+      <p>Tu enlace para compartir:<br><b style="word-break:break-all">${esc(link)}</b></p>
+      <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="cp">Copiar enlace</button><a class="btn line" href="/contadores/cuenta/">Ver mi cuenta</a></p>
+      <p style="margin:0;font-size:14.5px">Guarda tu código. Para ver tus clientes y comisiones entras con tu código y tu email. Te escribiremos para coordinar tu acceso de prueba.</p></div>`;
+    $('cp').onclick = () => navigator.clipboard.writeText(link).then(() => { $('cp').textContent = '¡Copiado!'; });
+    $('done').scrollIntoView({ behavior:'smooth', block:'start' });
+  } catch (x) { $('err').textContent = 'No se pudo registrar: ' + x.message; }
+  $('go').disabled = false; $('go').textContent = 'Registrar mi firma';
+});
+</script>
+</body>
+</html>

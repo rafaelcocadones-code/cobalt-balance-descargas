@@ -113,6 +113,7 @@ const REF = (() => {
   } catch (e) { if (ok(u)) return u; }
   return '';
 })();
+if (REF && REF.startsWith('COB-CPA')) fetch('https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/contadores', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ accion:'validar', codigo:REF }) }).then(r => r.json()).then(j => { if (j.ok) { window.REF_FIRMA = j.firma; try { drawSummary(); } catch (e) {} } }).catch(() => {});
 let CFG = null, paq = PL.some(p => p.id === qs.get('p')) ? qs.get('p') : 'pro', tipo = TIPOS[qs.get('t')] ? qs.get('t') : 'mensual', venta = null;
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -128,7 +129,7 @@ function drawOptions(){
 }
 function drawSummary(){
   const p = PL.find(x => x.id === paq), v = price(tipo, paq);
-  $('sumLines').innerHTML = `<div class="line"><span>Paquete</span><b>${p.n}</b></div><div class="line"><span>Forma de pago</span><b>${TIPOS[tipo].n}</b></div>${REF ? `<div class="line"><span>Distribuidor</span><b>${esc(REF)}</b></div>` : ''}`;
+  $('sumLines').innerHTML = `<div class="line"><span>Paquete</span><b>${p.n}</b></div><div class="line"><span>Forma de pago</span><b>${TIPOS[tipo].n}</b></div>${REF ? `<div class="line"><span>${REF.startsWith('COB-CPA') ? 'Contador aliado' : 'Distribuidor'}</span><b>${esc(window.REF_FIRMA || REF)}</b></div>` : ''}`;
   $('total').textContent = v ? money(v) + (tipo === 'mensual' ? '/mes' : tipo === 'anual' ? '/año' : '') : '';
   $('sumNote').textContent = tipo === 'mensual' ? `PayPal te cobra ${money(v)} cada mes. El programa se renueva solo.` : tipo === 'anual' ? `Equivale a ${money(v / 12)} al mes. Vence en un año.` : `Pago único. Después del primer año, las actualizaciones son opcionales.`;
 }

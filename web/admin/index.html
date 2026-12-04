@@ -145,6 +145,26 @@ function ventasTable(){
       <td><a href="mailto:${esc(v.email)}">${esc(v.email)}</a><div class="muted">${esc(v.telefono || '')}${v.pagador && v.pagador !== v.email ? ' · PayPal: ' + esc(v.pagador) : ''}</div></td></tr>`;
   }).join('')}</tbody></table>`;
 }
+const CPA = 'https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/contadores';
+async function cpaCall(body){ const r = await fetch(CPA, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + ss.get('cbt') }, body:JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j; }
+const money = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+function cpaTable(){
+  const rows = (DATA.contadores || []).filter(c => !q || JSON.stringify([c.firma, c.contacto, c.email, c.codigo, c.pueblo]).toLowerCase().includes(q));
+  if (!rows.length) return '<div class="empty">Todavía no hay firmas en el programa de Contadores Aliados. Página de registro: <a href="/contadores/" target="_blank">cobaltbalance.com/contadores</a></div>';
+  return `<table><thead><tr><th>Firma</th><th>Código</th><th>Clientes activos</th><th>Ganado</th><th>Por pagar</th><th>Pago</th><th>Contacto</th><th></th></tr></thead><tbody>${rows.map(c => {
+    const desc = c.modo === 'descuento';
+    return `<tr><td class="wrap"><b>${esc(c.firma)}</b><div class="muted">${esc(c.pueblo || '')} · desde ${fdate(c.created_at)}${c.estado !== 'activo' ? ' · <b>inactiva</b>' : ''}</div>${c.licencia_pro_gratis ? '<span class="pill p-ok">Merece licencia Pro gratis</span>' : ''}</td>
+      <td><b>${esc(c.codigo)}</b></td><td>${c.activos}<div class="muted">${(c.clientes || []).map(x => esc(x.negocio)).join(', ')}</div></td>
+      <td>${money(c.ganado)}</td><td><b>${money(c.por_pagar)}</b>${desc ? '<div class="muted">Descuento: devolver a sus clientes</div>' : ''}<div class="muted">Ya pagado: ${money(c.pagado)}</div></td>
+      <td>${desc ? 'Descuento' : esc(c.pago) + (c.pago_dato ? '<div class="muted">' + esc(c.pago_dato) + '</div>' : '')}</td>
+      <td class="wrap">${esc(c.contacto)}<div class="muted"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a> ${esc(c.telefono || '')}</div></td>
+      <td>${c.por_pagar > 0 ? `<button class="btn line" onclick="cpaPagado('${esc(c.codigo)}', ${c.por_pagar})">Marcar pagado</button>` : ''}</td></tr>`;
+  }).join('')}</tbody></table><p class="note">La comisión se calcula con las ventas que trajeron el código de la firma: 20% de cada pago mensual o anual y 15% de las permanentes. "Por pagar" cuenta solo pagos con más de 30 días. Las renovaciones de actualizaciones (10%) se pagan aparte.</p>`;
+}
+async function cpaPagado(codigo, monto){
+  const v = prompt('¿Cuánto le pagaste a ' + codigo + '?', String(monto)); if (!v) return;
+  try { await cpaCall({ accion:'marcar_pagado', codigo, monto:Number(v) }); load(); } catch(e) { alertBox(e.message); }
+}
 async function activarMensual(){
   const b = document.getElementById('plans'); b.disabled = true; b.textContent = 'Activando…';
   try {
@@ -173,11 +193,11 @@ function draw(){
       <div class="kpi"><small>Con licencia</small><b style="color:var(--ok)">${k.clientes}</b></div>
       <div class="kpi"><small>Empresas en la nube</small><b>${k.nube}</b></div>
       <div class="kpi"><small>Ventas en línea (total)</small><b>$${(DATA.ventas || []).reduce((t, v) => t + Number(v.monto || 0), 0).toLocaleString('en-US', { maximumFractionDigits:0 })}</b></div></div>
-    <div class="tabs" id="vt"><button data-v="pruebas" aria-pressed="${view === 'pruebas'}">Pruebas y clientes</button><button data-v="ventas" aria-pressed="${view === 'ventas'}">Ventas</button><button data-v="orgs" aria-pressed="${view === 'orgs'}">Empresas en la nube</button></div>
+    <div class="tabs" id="vt"><button data-v="pruebas" aria-pressed="${view === 'pruebas'}">Pruebas y clientes</button><button data-v="ventas" aria-pressed="${view === 'ventas'}">Ventas</button><button data-v="orgs" aria-pressed="${view === 'orgs'}">Empresas en la nube</button><button data-v="cpa" aria-pressed="${view === 'cpa'}">Contadores aliados (${(DATA.contadores || []).length})</button></div>
     <div class="bar"><input id="q" type="search" placeholder="Buscar por negocio, nombre, email, teléfono o pueblo" value="${esc(q)}">
       ${view === 'pruebas' ? `<select id="f">${F.map(([v,t]) => `<option value="${v}" ${v === filt ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn line" id="csv">Descargar CSV</button>` : ''}
       ${view === 'ventas' ? '<button class="btn line" id="plans">Activar pago mensual en PayPal</button>' : ''}<button class="btn line" id="re">Actualizar</button></div>
-    <div class="box">${view === 'pruebas' ? pruebasTable() : view === 'ventas' ? ventasTable() : orgsTable()}</div>
+    <div class="box">${view === 'pruebas' ? pruebasTable() : view === 'ventas' ? ventasTable() : view === 'cpa' ? cpaTable() : orgsTable()}</div>
     <p class="note">Actualizado ${new Date(DATA.ahora).toLocaleString('es-PR')} · "Sin registro" son programas que se usaron pero la persona no llenó sus datos (versiones antes de la 1.5.1 o personas con licencia).</p>`;
   document.querySelectorAll('#vt button').forEach(b => b.onclick = () => { view = b.dataset.v; draw(); });
   const qi = document.getElementById('q'); qi.oninput = () => { q = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; draw(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -191,7 +211,7 @@ async function load(){
   if (!ss.get('cbt')) return loginView();
   document.getElementById('who').textContent = ss.get('cbe'); document.getElementById('out').hidden = false;
   if (!DATA) app.innerHTML = '<div class="empty">Cargando…</div>';
-  try { DATA = await call({ accion:'datos' }); draw(); }
+  try { DATA = await call({ accion:'datos' }); try { DATA.contadores = (await cpaCall({ accion:'admin_datos' })).contadores; } catch(e) { DATA.contadores = []; } draw(); }
   catch(e) { if (e.status === 401 || e.status === 403) { ss.del('cbt'); ss.del('cbr'); loginView('Entra de nuevo.'); } else app.innerHTML = `<div class="empty">No pude cargar los datos: ${esc(e.message)}</div>`; }
 }
 document.getElementById('out').onclick = () => { ['cbt','cbr','cbe'].forEach(ss.del); DATA = null; loginView(); };
