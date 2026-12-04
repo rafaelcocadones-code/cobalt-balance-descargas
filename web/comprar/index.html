@@ -73,6 +73,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:20px}
         <label class="f">Nombre del negocio <span class="hint">El programa va a llevar este nombre, por ejemplo "Ferretería El Coquí Balance".</span><input type="text" id="negocio" maxlength="40" autocomplete="organization"></label>
         <label class="f">Email <span class="hint">Para enviarte tu licencia y tus recibos.</span><input type="email" id="email" maxlength="120" autocomplete="email"></label>
         <label class="f">Teléfono (opcional)<input type="tel" id="telefono" maxlength="30" autocomplete="tel"></label>
+        <label class="f">Código de tu contador o distribuidor (opcional) <span class="hint">Si tu contador o un distribuidor te recomendó Cobalt Balance, pon su código. Empieza con COB-.</span><input type="text" id="refcode" maxlength="12" placeholder="COB-…" style="text-transform:uppercase" autocomplete="off"><span class="hint" id="refmsg"></span></label>
       </div>
     </div>
     <aside class="sum">
@@ -103,7 +104,7 @@ const TIPOS = { mensual:{ n:'Mensual', d:'Se cobra solo cada mes. Cancelas cuand
 const qs = new URLSearchParams(location.search);
 const INST = /^[0-9a-f-]{36}$/i.test(qs.get('i') || '') ? qs.get('i') : '';
 // Código del distribuidor que trajo al cliente (COB-1234): viene en el enlace o quedó guardado hasta 60 días.
-const REF = (() => {
+let REF = (() => {
   const ok = (v) => /^COB-[A-Z0-9]{4,6}$/.test(v);
   const u = String(qs.get('ref') || '').trim().toUpperCase();
   try {
@@ -113,7 +114,25 @@ const REF = (() => {
   } catch (e) { if (ok(u)) return u; }
   return '';
 })();
-if (REF && REF.startsWith('COB-CPA')) fetch('https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/contadores', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ accion:'validar', codigo:REF }) }).then(r => r.json()).then(j => { if (j.ok) { window.REF_FIRMA = j.firma; try { drawSummary(); } catch (e) {} } }).catch(() => {});
+function refLookup(){
+  window.REF_FIRMA = '';
+  if (REF && REF.startsWith('COB-CPA')) fetch('https://pvetuezrpiddakfyyfwi.supabase.co/functions/v1/contadores', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ accion:'validar', codigo:REF }) }).then(r => r.json()).then(j => {
+    const m = document.getElementById('refmsg');
+    if (j.ok) { window.REF_FIRMA = j.firma; if (m) m.textContent = '✓ ' + j.firma; } else if (m) m.textContent = 'No encontramos ese código de contador. Revísalo.';
+    try { drawSummary(); } catch (e) {} }).catch(() => {});
+}
+refLookup();
+addEventListener('DOMContentLoaded', () => {
+  const inp = document.getElementById('refcode'); if (!inp) return;
+  if (REF) inp.value = REF;
+  inp.addEventListener('change', () => {
+    const v = inp.value.trim().toUpperCase(); const m = document.getElementById('refmsg');
+    if (v && !/^COB-[A-Z0-9]{4,6}$/.test(v)) { m.textContent = 'El código empieza con COB- (por ejemplo COB-CPA7K2).'; return; }
+    REF = v; venta = null; m.textContent = '';
+    try { if (v) localStorage.setItem('cb_ref', JSON.stringify({ r: v, t: Date.now() })); else localStorage.removeItem('cb_ref'); } catch (e) {}
+    refLookup(); try { drawSummary(); } catch (e) {}
+  });
+});
 let CFG = null, paq = PL.some(p => p.id === qs.get('p')) ? qs.get('p') : 'pro', tipo = TIPOS[qs.get('t')] ? qs.get('t') : 'mensual', venta = null;
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
