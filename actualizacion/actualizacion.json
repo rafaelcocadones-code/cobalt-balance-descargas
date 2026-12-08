@@ -1,9 +1,9 @@
 {
-  "version": "1.7.1",
+  "version": "1.7.2",
   "electron": "33.4.11",
-  "fecha": "2026-12-03",
-  "notas": "Banco en línea: nuevo botón \"¿Cómo se hace?\" y guía paso a paso para conectar tu banco con Plaid, PayPal y Stripe.",
-  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.7.1.asar",
-  "sha256": "cd3c15b76425aad77d03273e81c6041395df4815ca5d816f0c405bda040c53e3",
-  "sig": "MEUCIQCsTlEY85CDaLC1NDeM1RCQjUN+gbG42zO+FMElZi9BlwIgeI4nz7Olzzz4hOcvqozZ9tKrL3JgNYwO43LjPEWJr4Y="
+  "fecha": "2026-12-08",
+  "notas": "Nuevo look: negro y dorado, con el icono nuevo de Cobalt Balance, y la guía de uso con pantallas actualizadas.",
+  "url": "https://raw.githubusercontent.com/rafaelcocadones-code/cobalt-balance-descargas/main/actualizacion/cobalt-balance-app-1.7.2.asar",
+  "sha256": "2a5e1ea44034e2bb18d9d78e01e5b8d021adf8ed5ad051fda6a20087915c94b8",
+  "sig": "MEYCIQCEAE7w8ekeAgL1KzHqIkQPRkMox8fLHha3G/6zM5rstgIhAJL/QDXZsEJHaI2HnypZTcvAZvIDrQeEytSf7rSyR3SI"
 }

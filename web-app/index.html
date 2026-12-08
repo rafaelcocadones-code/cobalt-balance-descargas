@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cobalt Balance</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'><rect width='256' height='256' rx='54' fill='%230139C6'/><path fill='%23fff' d='M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z'/><path fill='%23fff' d='M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='58' fill='%230B0B0D'/%3E%3Cpath fill='%23AA8250' d='M212.8 155.1L210.7 149.4L207.1 143.6L202 138.8L198.3 136.5L196 135.4L195.1 135.4L191.4 137L183.4 139L173.3 140.4L167.1 140.6L167.1 140.9L172.1 142.5L176.5 144.8L179.2 147.3L180.9 150.3L181.1 153.5L180.6 155.1L179.5 157.2L176.7 159.7L172.4 161.6L169.4 162L66.6 162L60.4 163.2L57 164.3L53.8 165.9L51 167.8L47.8 170.7L44.6 175.8L43.7 178.3L43 181.8L43 202.2L43.2 202.5L176.5 202.5L181.8 201.8L185.7 200.8L192.3 198.3L196 196.3L199.2 194L204.8 188.7L208.7 183.2L211.2 177.9L212.6 173.7L213.5 169.1L213.7 160.6ZM43.4 43.2L43.7 43.4L43.4 45L43.7 45.3L43.7 72.4L43.9 72.6L44.1 72.4L54.9 72.4L55.2 72.6L55.6 72.4L169.4 72.4L174.2 73.3L178.3 75.1L180.4 76.5L183.8 80L185.2 82L186.4 84.3L187.7 89.2L187.5 96.5L186.6 99.5L184.5 103.4L181.5 106.9L178.8 108.9L174.9 110.8L171 111.7L168.9 111.7L168.4 111.2L168.4 99.5L168.2 99.3L43.9 99.3L43.7 99.5L43.7 131L43.9 131.2L170.1 131.2L170.3 131L177.9 131L181.8 130.5L186.8 129.4L191.4 127.8L195.8 125.5L199.9 122.5L202.7 120L207.3 114.4L209.4 111.2L212.3 104.8L213.5 101.1L214.4 96.5L214.6 85.9L213 77.7L210.5 70.8L205.9 62.7L202.5 58.4L198.5 54.5L194.2 51L191.2 49.2L183.8 45.7L178.3 44.1L171 43L43.7 43Z'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#f4f6fb; --panel:#fff; --ink:#151a2d; --muted:#667085; --line:#e4e7ef;
-  --brand:#1d4ed8; --brand-2:#1e3a8a; --brand-soft:#e8efff;
+  --bg:#faf7f0; --panel:#fff; --ink:#17140f; --muted:#6b6256; --line:#e8e1d3;
+  --brand:#0f5f5c; --brand-2:#0b0b0d; --brand-soft:#e4efee; --gold:#aa8250; --gold-ink:#7a5a2e; --gold-lt:#d9b67a; --gold-soft:#f3eadb;
   --ok:#0f9d58; --ok-soft:#e6f6ed; --warn:#b45309; --warn-soft:#fff4e0; --bad:#c62828; --bad-soft:#fde8e8;
-  --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --radius:12px; --shadow:0 1px 2px rgba(40,30,15,.06),0 1px 3px rgba(40,30,15,.08);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -18,27 +18,27 @@ body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sa
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--brand);text-decoration:none}
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
-aside{background:var(--brand-2);color:#dbe4ff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+aside{background:var(--brand-2);color:#e9e2d4;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:#fff;font-size:17px;padding:4px 8px 18px}
 .logo span{line-height:1.15;overflow-wrap:anywhere}
 .logo .mark svg,.logo .mark img{width:100%;height:100%;display:block;border-radius:8px;object-fit:contain}
 .logo .mark.custom{background:#fff}
-.logo .mark{flex:none;overflow:hidden;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#60a5fa,#1d4ed8);display:grid;place-items:center;font-size:15px}
-nav a{display:flex;align-items:center;gap:10px;color:#c7d2fe;padding:9px 10px;border-radius:8px;margin:1px 0;font-weight:500}
+.logo .mark{flex:none;overflow:hidden;width:30px;height:30px;border-radius:8px;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(217,182,122,.35);display:grid;place-items:center;font-size:15px}
+nav a{display:flex;align-items:center;gap:10px;color:#cfc8ba;padding:9px 10px;border-radius:8px;margin:1px 0;font-weight:500}
 nav a:hover{background:rgba(255,255,255,.08);color:#fff}
-nav a.on{background:rgba(255,255,255,.16);color:#fff}
-nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#93a4d8;padding:14px 10px 4px}
+nav a.on{background:var(--gold);color:#0b0b0d;font-weight:600}
+nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9c907c;padding:14px 10px 4px}
 main{min-width:0}
 .top{display:flex;align-items:center;gap:12px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top h1{font-size:18px;margin:0;flex:1}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-.p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-mute{background:#eef0f4;color:var(--muted)} .p-brand{background:var(--brand-soft);color:var(--brand)}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-mute{background:#efebe3;color:var(--muted)} .p-brand{background:var(--brand-soft);color:var(--brand)}
 .content{padding:22px 24px 60px;max-width:1240px}
 .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
-.btn:hover{border-color:#c5cbe0}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.pri:hover{background:#1a43bd}
+.btn:hover{border-color:#cfc4ad}
+.btn.pri{background:#0b0b0d;border-color:#0b0b0d;color:var(--gold-lt)}
+.btn.pri:hover{background:#2b2620;border-color:#2b2620}
 .btn.danger{color:var(--bad)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.sm{padding:5px 10px;font-size:13px}
@@ -54,19 +54,19 @@ main{min-width:0}
 .kpi .sub{color:var(--muted);font-size:12px}
 .two{grid-template-columns:2fr 1fr}
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:9px 10px;border-bottom:1px solid var(--line);background:#fafbfd}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:9px 10px;border-bottom:1px solid var(--line);background:#faf7f0}
 td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr.click{cursor:pointer} tr.click:hover td{background:#f7f9ff}
+tr.click{cursor:pointer} tr.click:hover td{background:#f6f1e7}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;box-shadow:var(--shadow)}
 .muted{color:var(--muted)}
 .empty{padding:36px;text-align:center;color:var(--muted)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#344054}
 input,select,textarea{border:1px solid #d0d5dd;border-radius:8px;padding:8px 10px;background:#fff;width:100%}
-input:focus,select:focus,textarea:focus{outline:2px solid #bfd3ff;border-color:var(--brand)}
+input:focus,select:focus,textarea:focus{outline:2px solid #b9dcd8;border-color:var(--brand)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .search{max-width:280px}
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(11,11,13,.45);display:grid;place-items:center;z-index:50;padding:16px}
 .modal{background:#fff;border-radius:14px;width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .modal header{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700;font-size:16px;display:flex}
 .modal .body{padding:18px 20px}
@@ -77,28 +77,28 @@ input:focus,select:focus,textarea:focus{outline:2px solid #bfd3ff;border-color:v
 .totals div{display:flex;justify-content:space-between;padding:5px 0}
 .totals .grand{font-weight:700;font-size:17px;border-top:2px solid var(--ink);padding-top:8px;margin-top:4px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.rep td{padding:7px 10px} .rep .h td{font-weight:700;background:#fafbfd} .rep .t td{font-weight:700;border-top:2px solid var(--ink)} .rep .ind td:first-child{padding-left:28px}
+.rep td{padding:7px 10px} .rep .h td{font-weight:700;background:#faf7f0} .rep .t td{font-weight:700;border-top:2px solid var(--ink)} .rep .ind td:first-child{padding-left:28px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .tabs a{padding:7px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .tabs a.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.bar{fill:var(--brand)} .bar2{fill:#f59e0b}
+.bar{fill:var(--brand)} .bar2{fill:var(--gold)}
 .menu-btn{display:none}
 .pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4e0;color:#7a4500;border-bottom:1px solid #f3d9a4;padding:9px 24px;font-size:13.5px}
-.coach{position:fixed;right:20px;bottom:20px;width:390px;max-width:calc(100vw - 24px);max-height:min(72vh,640px);display:flex;flex-direction:column;background:#fff;border:1px solid #c9d8ff;border-radius:14px;box-shadow:0 18px 50px rgba(16,24,40,.28);z-index:80;overflow:hidden}
+.coach{position:fixed;right:20px;bottom:20px;width:390px;max-width:calc(100vw - 24px);max-height:min(72vh,640px);display:flex;flex-direction:column;background:#fff;border:1px solid #e0d3bb;border-radius:14px;box-shadow:0 18px 50px rgba(40,30,15,.28);z-index:80;overflow:hidden}
 .coach-h{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--brand-2);color:#fff;font-weight:600;font-size:13px}
 .coach-h .btn.link{color:#fff;font-size:16px;padding:0 6px}
-.coach-bar{height:5px;background:#e6ecfb;border-radius:999px;overflow:hidden}.coach-bar i{display:block;height:100%;background:#f59e0b;border-radius:999px}
+.coach-bar{height:5px;background:#efe8da;border-radius:999px;overflow:hidden}.coach-bar i{display:block;height:100%;background:var(--gold);border-radius:999px}
 .coach-b{padding:12px 16px;overflow:auto;font-size:14.5px;line-height:1.55}.coach-b ol,.coach-b ul{margin:6px 0;padding-left:1.3em}
 .coach-f{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
-.coach-pill{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;align-items:center;gap:8px;background:var(--brand-2);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:600;box-shadow:0 10px 30px rgba(16,24,40,.3);cursor:pointer;max-width:calc(100vw - 24px)}
+.coach-pill{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;align-items:center;gap:8px;background:var(--brand-2);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:600;box-shadow:0 10px 30px rgba(40,30,15,.3);cursor:pointer;max-width:calc(100vw - 24px)}
 .tut-k{background:var(--brand-soft);color:var(--brand-2);padding:0 5px;border-radius:5px;white-space:nowrap}
 .tut-q{margin-top:10px;display:flex;flex-direction:column;gap:6px}.tut-q b{margin-bottom:2px}
 .tut-opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;cursor:pointer}
 .tut-opt:hover{border-color:var(--brand)}.tut-opt.ok{background:var(--ok-soft);border-color:var(--ok);font-weight:600}.tut-opt.bad{background:var(--bad-soft);border-color:var(--bad)}
 .tut-why{border-radius:9px;padding:8px 12px;font-size:13.5px}.tut-why.ok{background:var(--ok-soft)}.tut-why.bad{background:var(--warn-soft)}
-.tut-glow{outline:3px solid #f59e0b !important;outline-offset:3px;border-radius:8px;animation:tutp 1.5s ease-out infinite}
-@keyframes tutp{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}70%{box-shadow:0 0 0 14px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
-.tut-flash{outline-width:5px !important;outline-color:#ea580c !important;box-shadow:0 0 0 9999px rgba(15,23,42,.35) !important;position:relative;z-index:45}
+.tut-glow{outline:3px solid var(--gold) !important;outline-offset:3px;border-radius:8px;animation:tutp 1.5s ease-out infinite}
+@keyframes tutp{0%{box-shadow:0 0 0 0 rgba(170,130,80,.55)}70%{box-shadow:0 0 0 14px rgba(170,130,80,0)}100%{box-shadow:0 0 0 0 rgba(170,130,80,0)}}
+.tut-flash{outline-width:5px !important;outline-color:#ea580c !important;box-shadow:0 0 0 9999px rgba(11,11,13,.35) !important;position:relative;z-index:45}
 @media (prefers-reduced-motion: reduce){.tut-glow{animation:none}}
 body.tut-on .content{padding-bottom:440px}
 @media (min-width:1100px){body.tut-on .modal-bg{padding-right:430px}}
@@ -112,13 +112,13 @@ nav a svg{flex:none;opacity:.9}
 .cosw{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
 .cosw:hover{background:rgba(255,255,255,.15)} .cosw span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cosw b{opacity:.7;font-weight:400}
 .cosw.off{cursor:default;color:#fde68a}
-.comenu{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(16,24,40,.25);padding:8px;z-index:50}
+.comenu{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(40,30,15,.25);padding:8px;z-index:50}
 .comenu h4{margin:2px 6px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .comenu a{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--ink)}
 .comenu a:hover{background:var(--brand-soft);color:var(--brand)} .comenu a.on{font-weight:700;color:var(--brand)}
 .comenu a i{display:inline-block;width:10px} .comenu a span{flex:1} .comenu a small{color:var(--muted)}
 .comenu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
-.newmenu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(16,24,40,.18);padding:14px;display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:6px 18px;z-index:30;width:max-content;max-width:92vw}
+.newmenu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(40,30,15,.18);padding:14px;display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:6px 18px;z-index:30;width:max-content;max-width:92vw}
 .newmenu h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .newmenu a{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--ink);font-weight:500;cursor:pointer}
 .newmenu a:hover{background:var(--brand-soft);color:var(--brand)}
@@ -155,7 +155,7 @@ nav a svg{flex:none;opacity:.9}
   #print{display:block}
 }
 .inv-print{max-width:780px;margin:0 auto;padding:30px;color:#111}
-.inv-print h1{color:var(--brand-2);margin:0;font-size:30px}
+.inv-print h1{color:var(--gold-ink);margin:0;font-size:30px}
 .inv-print table th{background:#f1f4fb}
 .chk{position:relative;width:8.5in;height:10.9in;overflow:hidden;font:12pt/1.2 Arial,Helvetica,sans-serif;color:#000}
 .chk>div{position:absolute;white-space:nowrap}
@@ -787,7 +787,7 @@ async function interTransfer(){
 /* =========================================================
    Marca: nombre del programa, logo y licencia
    ========================================================= */
-const COBALT_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="54" fill="#0139C6"/><path fill="#fff" d="M47 44H170A46 46 0 0 1 170 136H47V102H161Q175 102 175 88.5Q175 75 161 75H47Z"/><path fill="#fff" d="M47 206V196Q47 166 78 166H160Q172 166 173.5 157Q175 148 169 141Q213 138 213 174Q213 206 179 206Z"/></svg>';
+const COBALT_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="58" fill="#0B0B0D"/><path fill="#AA8250" d="M212.8 155.1L210.7 149.4L207.1 143.6L202 138.8L198.3 136.5L196 135.4L195.1 135.4L191.4 137L183.4 139L173.3 140.4L167.1 140.6L167.1 140.9L172.1 142.5L176.5 144.8L179.2 147.3L180.9 150.3L181.1 153.5L180.6 155.1L179.5 157.2L176.7 159.7L172.4 161.6L169.4 162L66.6 162L60.4 163.2L57 164.3L53.8 165.9L51 167.8L47.8 170.7L44.6 175.8L43.7 178.3L43 181.8L43 202.2L43.2 202.5L176.5 202.5L181.8 201.8L185.7 200.8L192.3 198.3L196 196.3L199.2 194L204.8 188.7L208.7 183.2L211.2 177.9L212.6 173.7L213.5 169.1L213.7 160.6ZM43.4 43.2L43.7 43.4L43.4 45L43.7 45.3L43.7 72.4L43.9 72.6L44.1 72.4L54.9 72.4L55.2 72.6L55.6 72.4L169.4 72.4L174.2 73.3L178.3 75.1L180.4 76.5L183.8 80L185.2 82L186.4 84.3L187.7 89.2L187.5 96.5L186.6 99.5L184.5 103.4L181.5 106.9L178.8 108.9L174.9 110.8L171 111.7L168.9 111.7L168.4 111.2L168.4 99.5L168.2 99.3L43.9 99.3L43.7 99.5L43.7 131L43.9 131.2L170.1 131.2L170.3 131L177.9 131L181.8 130.5L186.8 129.4L191.4 127.8L195.8 125.5L199.9 122.5L202.7 120L207.3 114.4L209.4 111.2L212.3 104.8L213.5 101.1L214.4 96.5L214.6 85.9L213 77.7L210.5 70.8L205.9 62.7L202.5 58.4L198.5 54.5L194.2 51L191.2 49.2L183.8 45.7L178.3 44.1L171 43L43.7 43Z"/></svg>';
 const LIC_PUB = {"kty":"EC","x":"g1V5IvPikDaW06Oh5IpWrL5EpR8PgAJxRCcYr3-9Ous","y":"pl-tjnYTcU-3Z6dLSRPEYy_-F_DGzGMlZX2TvnCnfVc","crv":"P-256"};
 let LIC = null, LIC_INFO = null;
 /* Paquetes, prueba y licencias.
@@ -1087,12 +1087,12 @@ VIEWS.inicio = () => {
   const mx = Math.max(1, ...months.map(m => Math.max(m.i, m.e)));
   const W = 560, H = 190, bw = 30, gap = W / months.length;
   const chart = `<svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="Ingresos y gastos por mes">
-    ${[0,.5,1].map(f => `<line x1="0" x2="${W}" y1="${H - f*H + 1}" y2="${H - f*H + 1}" stroke="#eef0f4"/>`).join('')}
+    ${[0,.5,1].map(f => `<line x1="0" x2="${W}" y1="${H - f*H + 1}" y2="${H - f*H + 1}" stroke="#ece6da"/>`).join('')}
     ${months.map((m,k) => { const x = k*gap + gap/2; const hi = m.i/mx*(H-10), he = m.e/mx*(H-10); return `<rect class="bar" x="${x-bw-2}" y="${H-hi}" width="${bw}" height="${hi}" rx="4"><title>Ingresos ${fmt(m.i)}</title></rect><rect class="bar2" x="${x+2}" y="${H-he}" width="${bw}" height="${he}" rx="4"><title>Gastos ${fmt(m.e)}</title></rect><text x="${x}" y="${H+18}" text-anchor="middle" font-size="12" fill="#667085">${m.lbl}</text>`; }).join('')}
   </svg>`;
   const recent = invs.sort((a,b) => (b.i.date||'').localeCompare(a.i.date||'')).slice(0,6);
   return `
-  ${all('invoices').length + all('expenses').length === 0 ? `<div class="card" style="margin-bottom:16px;background:var(--brand-soft);border-color:#c9d8ff"><div class="row"><div><b>Bienvenido a ${esc(brandName())}.</b> Empieza configurando tu empresa o carga datos de ejemplo para explorar.</div><span class="spacer"></span><button class="btn" onclick="go('#/ajustes')">Configurar empresa</button><button class="btn" onclick="loadDemo()">Cargar datos de ejemplo</button><button class="btn pri" onclick="go('#/aprende')">${icon('learn', 16)} Aprende a usarlo</button></div></div>` : ''}
+  ${all('invoices').length + all('expenses').length === 0 ? `<div class="card" style="margin-bottom:16px;background:var(--brand-soft);border-color:#bcd9d6"><div class="row"><div><b>Bienvenido a ${esc(brandName())}.</b> Empieza configurando tu empresa o carga datos de ejemplo para explorar.</div><span class="spacer"></span><button class="btn" onclick="go('#/ajustes')">Configurar empresa</button><button class="btn" onclick="loadDemo()">Cargar datos de ejemplo</button><button class="btn pri" onclick="go('#/aprende')">${icon('learn', 16)} Aprende a usarlo</button></div></div>` : ''}
   ${(() => { const low = lowStock(); return low.length ? `<div class="card" style="margin-bottom:16px;border-color:#f3c4c4"><div class="row"><div><b>${low.length} producto${low.length === 1 ? '' : 's'} por reordenar:</b> ${low.slice(0, 5).map(x => esc(x.name)).join(', ')}${low.length > 5 ? '…' : ''}</div><span class="spacer"></span><button class="btn sm" onclick="go('#/productos')">Ver productos</button></div></div>` : ''; })()}
   <div class="grid kpis">
     <div class="card kpi"><div class="lbl">Ingresos este mes</div><div class="val">${fmt(month.ti)}</div><div class="sub">Año: ${fmt(ytd.ti)}</div></div>
@@ -1879,10 +1879,10 @@ function stubPdf(runId, empId){
   doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(co.name || '', x0, y);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
   [co.address, co.city, [co.phone, co.email].filter(Boolean).join('  ·  ')].filter(Boolean).forEach((t, k) => doc.text(t, x0, y + 14 + k * 11));
-  doc.setTextColor(30, 58, 138); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('TALONARIO DE PAGO', R, y, { align:'right' });
+  doc.setTextColor(122, 90, 46); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('TALONARIO DE PAGO', R, y, { align:'right' });
   doc.setTextColor(40); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
   doc.text('Nómina ' + r.number, R, y + 14, { align:'right' }); doc.text('Fecha de pago: ' + fdate(r.payDate), R, y + 25, { align:'right' });
-  y = 110; doc.setDrawColor(220); doc.setFillColor(245, 247, 252); doc.roundedRect(L, y, R - L, 54, 6, 6, 'F');
+  y = 110; doc.setDrawColor(220); doc.setFillColor(250, 247, 240); doc.roundedRect(L, y, R - L, 54, 6, 6, 'F');
   const kv = (k, v, x, yy) => { doc.setFontSize(7.5); doc.setTextColor(110); doc.text(k.toUpperCase(), x, yy); doc.setFontSize(10); doc.setTextColor(20); doc.text(String(v || '—'), x, yy + 13); };
   kv('Empleado', l.name || emp.name, L + 12, y + 18); kv('Puesto', emp.position, L + 175, y + 18); kv('Seguro Social', maskSsn(emp.ssnLast4), L + 300, y + 18); kv('Período', fdate(r.periodStart) + ' - ' + fdate(r.periodEnd), L + 395, y + 18);
   y += 80;
@@ -1905,7 +1905,7 @@ function stubPdf(runId, empId){
   const dr = [['Seguro Social', money(l.ss), money(ytd('ss'))], ['Medicare', money(l.medicare), money(ytd('medicare'))], ['SINOT', money(l.sinot), money(ytd('sinot'))], ['Contribución sobre ingresos PR', money(l.prTax), money(ytd('prTax'))]]
     .concat((l.deductions || []).map(d => [d.name, money(d.amount), '']));
   table('DEDUCCIONES', dc, dr, ['Total deducciones', money(l.totalDeductions), money(ytd('ss') + ytd('medicare') + ytd('sinot') + ytd('prTax') + ytd('otherTotal'))]);
-  y += 8; doc.setFillColor(30, 58, 138); doc.roundedRect(L, y, R - L, 46, 6, 6, 'F');
+  y += 8; doc.setFillColor(11, 11, 13); doc.roundedRect(L, y, R - L, 46, 6, 6, 'F');
   doc.setTextColor(255); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
   doc.text('PAGO BRUTO', L + 14, y + 17); doc.text('DEDUCCIONES', L + 190, y + 17); doc.text('PAGO NETO', R - 14, y + 17, { align:'right' });
   doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(money(l.gross), L + 14, y + 35); doc.text(money(l.totalDeductions), L + 190, y + 35); doc.setFontSize(16); doc.text(money(l.net), R - 14, y + 36, { align:'right' });
@@ -1972,7 +1972,7 @@ const AI_EXAMPLES = [
 ];
 function aiStep(n, title, body, done){
   return `<div style="display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--line)">
-    <div style="flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;${done ? 'background:#16a34a;color:#fff' : 'background:var(--pri,#1d4ed8);color:#fff'}">${done ? '✓' : n}</div>
+    <div style="flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;${done ? 'background:#16a34a;color:#fff' : 'background:var(--brand);color:#fff'}">${done ? '✓' : n}</div>
     <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15.5px;margin-bottom:4px">${title}</div>${body}</div></div>`;
 }
 function aiConnectorView(tabs){
@@ -2191,7 +2191,7 @@ VIEWS.aprende = () => {
   setTitle('Aprende a usarlo');
   const d = Tut.state.done; const pct = Math.round(d.length / LESSONS.length * 100);
   const nextIdx = LESSONS.findIndex(L => !d.includes(L.id));
-  return `<div class="card" style="margin-bottom:16px;background:var(--brand-soft);border-color:#c9d8ff">
+  return `<div class="card" style="margin-bottom:16px;background:var(--brand-soft);border-color:#bcd9d6">
     <h3 style="font-size:18px;margin-bottom:6px">Aprende contabilidad usando el programa</h3>
     <p style="margin:0 0 10px">No necesitas saber contabilidad. En cada lección haces tú mismo los pasos en un <b>modo práctica</b>, con datos de mentira: tus datos reales no se tocan. Un asistente te dice qué hacer, te señala dónde tocar y revisa que lo hiciste.</p>
     <div class="row"><div class="coach-bar" style="flex:1;max-width:340px;height:10px"><i style="width:${pct}%"></i></div><b>${d.length} de ${LESSONS.length} lecciones</b><span class="spacer"></span>
@@ -2452,7 +2452,7 @@ VIEWS.conciliar = id => {
     <div class="card kpi"><div class="lbl">Balance conciliado</div><div class="val">${fmt(d.clearedBal)}</div><div class="sub">Estado: ${fmt(rec.endingBalance)}</div></div>
     <div class="card kpi"><div class="lbl">Diferencia</div><div class="val" style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${fmt(d.diff)}</div><div class="sub">${ok ? '✓ Cuadra' : 'Debe llegar a $0.00'}</div></div>
   </div>
-  ${rec.done ? '' : (() => { const n = feedForRec(rec).length; return n ? `<div class="card" style="margin-top:16px;background:var(--brand-soft);border-color:#c9d8ff"><div class="row"><div>${icon('bank', 18)} <b>${n} movimiento(s) del banco en línea</b> hasta el ${fdate(rec.date)} para esta cuenta.</div><span class="spacer"></span><button class="btn pri" onclick="feedToRec('${rec.id}')">Traer del banco en línea</button></div></div>` : ''; })()}
+  ${rec.done ? '' : (() => { const n = feedForRec(rec).length; return n ? `<div class="card" style="margin-top:16px;background:var(--brand-soft);border-color:#bcd9d6"><div class="row"><div>${icon('bank', 18)} <b>${n} movimiento(s) del banco en línea</b> hasta el ${fdate(rec.date)} para esta cuenta.</div><span class="spacer"></span><button class="btn pri" onclick="feedToRec('${rec.id}')">Traer del banco en línea</button></div></div>` : ''; })()}
   ${rec.done ? '' : `<div class="card" style="margin-top:16px"><h3>Importar estado de cuenta (CSV, OFX, QFX o QBO)</h3>
     <p class="muted" style="margin-top:-6px">Descarga el archivo desde la banca en línea y súbelo aquí. OFX, QFX y QBO (los que el banco ofrece para Quicken o QuickBooks) se leen sin configurar nada. Los movimientos que coincidan en monto y fecha se marcan solos. Columnas aceptadas: Fecha, Descripción y Monto (negativo = retiro), o columnas separadas de Débito y Crédito.</p>
     <div class="row"><input type="file" accept=".csv,.txt,.ofx,.qfx,.qbo" style="max-width:320px" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=()=>importBank('${rec.id}',r.result);r.readAsText(f)}">
@@ -2960,9 +2960,9 @@ const Feedback = {
   init(){
     if (!INVITED || document.getElementById('fbBtn')) return;
     const css = document.createElement('style');
-    css.textContent = `#fbBtn{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:center;gap:8px;background:#0139C6;color:#fff;border:0;border-radius:99px;padding:13px 20px;font:700 15px Inter,system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(1,57,198,.7);cursor:pointer}#fbBtn:hover{background:#012fa3}
+    css.textContent = `#fbBtn{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:center;gap:8px;background:#0b0b0d;color:#d9b67a;border:0;border-radius:99px;padding:13px 20px;font:700 15px Inter,system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(1,57,198,.7);cursor:pointer}#fbBtn:hover{background:#012fa3}
 #fbPanel{position:fixed;right:22px;bottom:84px;z-index:901;width:min(380px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -20px rgba(10,20,60,.45);padding:18px;display:none}#fbPanel.on{display:block}
-#fbPanel h4{margin:0 0 4px;font-size:17px}#fbPanel .kinds{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#fbPanel .kinds button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px inherit;cursor:pointer}#fbPanel .kinds button.sel{border-color:#0139C6;background:#eef3ff;color:#0139C6}
+#fbPanel h4{margin:0 0 4px;font-size:17px}#fbPanel .kinds{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#fbPanel .kinds button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px inherit;cursor:pointer}#fbPanel .kinds button.sel{border-color:#aa8250;background:#f3eadb;color:#7a5a2e}
 #fbPanel textarea{width:100%;min-height:110px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:14px inherit}#fbPanel .row{margin-top:10px}`;
     document.head.appendChild(css);
     const b = document.createElement('button'); b.id = 'fbBtn'; b.type = 'button'; b.innerHTML = '💬 Comentarios'; b.onclick = () => this.toggle(); document.body.appendChild(b);
@@ -3123,7 +3123,7 @@ VIEWS.presupuestos = () => {
   const ti = totBy('income'), te = totBy('expense');
   const rows = type => accs.filter(a => a.type === type).map(a => `<tr><td style="white-space:nowrap"><b>${esc(a.name)}</b><div style="margin-top:2px"><a href="javascript:void 0" style="font-size:11.5px" onclick="budFill('${a.id}')">Mismo monto todo el año</a></div></td>${MONTHS.map((_, m) => `<td><input class="budin" type="number" step="0.01" min="0" data-a="${a.id}" data-m="${m}" value="${am[a.id]?.[m] || ''}" style="width:84px;text-align:right;padding:6px"></td>`).join('')}<td class="num"><b>${fmt(sum(am[a.id]))}</b></td></tr>`).join('');
   VIEWS._after = () => document.querySelectorAll('.budin').forEach(el => el.addEventListener('change', () => budSet(el.dataset.a, +el.dataset.m, el.value)));
-  return `<div class="card" style="margin-bottom:16px;background:var(--brand-soft);border-color:#c9d8ff"><b>Planifica tu año.</b> Escribe cuánto esperas vender y gastar cada mes en cada cuenta. Después, en <a href="#/reportes/presupuesto">Reportes → Presupuesto vs. real</a>, ves dónde vas bien y dónde te estás pasando.</div>
+  return `<div class="card" style="margin-bottom:16px;background:var(--brand-soft);border-color:#bcd9d6"><b>Planifica tu año.</b> Escribe cuánto esperas vender y gastar cada mes en cada cuenta. Después, en <a href="#/reportes/presupuesto">Reportes → Presupuesto vs. real</a>, ves dónde vas bien y dónde te estás pasando.</div>
     <div class="row" style="margin-bottom:14px"><label class="f">Año<select onchange="UI.budYear=this.value;render()">${[+y - 1, +y, +y + 1].map(v => `<option ${String(v) === y ? 'selected' : ''}>${v}</option>`).join('')}</select></label><span class="spacer"></span>
       <button class="btn" onclick="budFromLastYear()">Llenar con lo real del año pasado</button><a class="btn pri" href="#/reportes/presupuesto">Ver presupuesto vs. real</a></div>
     <div class="tbl" style="overflow-x:auto"><table style="min-width:1300px"><tr><th>Cuenta</th>${MONTHS.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Total ${y}</th></tr>

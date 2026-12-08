@@ -10,22 +10,22 @@
 /* Plan: manual de lectura en una columna de ~66 caracteres, con índice fijo a la izquierda en pantallas anchas.
    Cada capítulo: para qué sirve, pasos numerados, captura y un aviso. Acento cobalto, neutros azulados. */
 :root{
-  --bg:#f5f7fc; --paper:#ffffff; --ink:#141a2e; --muted:#5b667d; --line:#dfe4ef;
-  --accent:#1d4ed8; --accent-soft:#e7eeff; --tip:#0b7a4b; --tip-soft:#e4f5ec; --warn:#a85a00; --warn-soft:#fff2dc;
+  --bg:#faf7f0; --paper:#ffffff; --ink:#17140f; --muted:#6b6256; --line:#e8e1d3;
+  --accent:#0f5f5c; --accent-soft:#e4efee; --gold:#7a5a2e; --tip:#0b7a4b; --tip-soft:#e4f5ec; --warn:#a85a00; --warn-soft:#fff2dc;
   --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --body:"Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:#0e1322; --paper:#161d31; --ink:#e8ecf7; --muted:#9aa6c0; --line:#2a3350;
-    --accent:#8fb0ff; --accent-soft:#1d2a52; --tip:#6fd3a3; --tip-soft:#15322a; --warn:#f2b866; --warn-soft:#3a2c14;
+    --bg:#0d0c0a; --paper:#181612; --ink:#f1ece2; --muted:#a99f8e; --line:#34302a;
+    --accent:#d9b67a; --accent-soft:#2c2518; --gold:#d9b67a; --tip:#6fd3a3; --tip-soft:#15322a; --warn:#f2b866; --warn-soft:#3a2c14;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0e1322; --paper:#161d31; --ink:#e8ecf7; --muted:#9aa6c0; --line:#2a3350;
-  --accent:#8fb0ff; --accent-soft:#1d2a52; --tip:#6fd3a3; --tip-soft:#15322a; --warn:#f2b866; --warn-soft:#3a2c14;
+  --bg:#0d0c0a; --paper:#181612; --ink:#f1ece2; --muted:#a99f8e; --line:#34302a;
+  --accent:#d9b67a; --accent-soft:#2c2518; --gold:#d9b67a; --tip:#6fd3a3; --tip-soft:#15322a; --warn:#f2b866; --warn-soft:#3a2c14;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -48,7 +48,7 @@ header.top p{color:var(--muted);margin:0 0 6px;font-size:18px}
 .meta{font-size:14px;color:var(--muted)}
 section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px;margin-top:22px}
 h2{font:700 25px/1.2 var(--display);margin:0 0 6px;text-wrap:balance;display:flex;gap:12px;align-items:baseline}
-h2 .n{color:var(--accent);font-variant-numeric:tabular-nums}
+h2 .n{color:var(--gold);font-variant-numeric:tabular-nums}
 h3{font:700 18px/1.3 var(--body);margin:22px 0 6px}
 .why{color:var(--muted);margin:0 0 14px}
 ol.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:7px}
@@ -125,7 +125,7 @@ footer{color:var(--muted);font-size:14px;margin-top:26px}
     <header class="top">
       <h1>Cobalt Balance: guía de uso paso a paso</h1>
       <p>Para quien nunca ha usado un programa de contabilidad. Sigue los capítulos en orden la primera vez; después úsala como consulta.</p>
-      <div class="meta">Versión 1.1 del programa · noviembre de 2026 · Cobalt Studio LLC</div>
+      <div class="meta">Versión 1.7.2 del programa · diciembre de 2026 · Cobalt Studio LLC</div>
     </header>
 
     <section id="empezar">
