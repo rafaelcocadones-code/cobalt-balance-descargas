@@ -139,7 +139,7 @@ footer b{font-family:var(--serif)!important;font-weight:600;color:#D9B67A}
       <div id="paypal"></div>
       <div class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>El pago lo procesa PayPal. Cobalt Balance nunca ve tu tarjeta.</div>
       <p class="note" style="font-size:13px;margin-top:10px">Al pagar aceptas los <a href="/terminos/" target="_blank">términos y condiciones</a> y la <a href="/reembolsos/" target="_blank">política de reembolsos</a>.</p>
-      <p class="note" style="margin-top:14px">¿Prefieres pagar de otra forma o tienes dudas? Llama al (787) 705-2885 o escribe a ventas@cobaltbalance.com.</p>
+      <p class="note" style="margin-top:14px">¿Prefieres pagar de otra forma o tienes dudas? Escríbenos por WhatsApp al (352) 362-5445 o a ventas@cobaltbalance.com.</p>
     </aside>
   </div>
   </div>
@@ -242,9 +242,9 @@ async function renderButtons(){
   if (drawn === mode + paq && box.children.length) return;
   box.innerHTML = '<p class="note">Cargando PayPal…</p>';
   try {
-    if (!CFG.client_id) throw new Error('El pago en línea se está activando. Mientras tanto, llama al (787) 705-2885.');
+    if (!CFG.client_id) throw new Error('El pago en línea se está activando. Mientras tanto, escríbenos por WhatsApp al (352) 362-5445.');
     if (mode === 'sub') {
-      if (!CFG.planes || !CFG.planes[paq]) { box.innerHTML = '<p class="note">El pago mensual automático se está activando. Escoge <b>Anual</b> o llama al (787) 705-2885.</p>'; drawn = ''; return; }
+      if (!CFG.planes || !CFG.planes[paq]) { box.innerHTML = '<p class="note">El pago mensual automático se está activando. Escoge <b>Anual</b> o escríbenos por WhatsApp al (352) 362-5445.</p>'; drawn = ''; return; }
       const pp = await loadSdk('paypalSubs', 'vault=true&intent=subscription');
       box.innerHTML = '';
       await pp.Buttons({ style:{ layout:'vertical', shape:'rect', label:'subscribe' },
